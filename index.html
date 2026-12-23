@@ -4,1222 +4,1838 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>小黑熊的天氣日記</title>
-  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- html2canvas：用於將正方形打卡圖卡轉成 PNG 下載 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <!-- Google Fonts: Zen Maru Gothic 圓體，呈現溫暖日系繪本感 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
+
   <style>
     :root {
-      --bg-top: #fbf5ea;
-      --bg-mid: #f6ebd9;
-      --bg-bottom: #e7dec8;
-      --card: #fffdf9;
-      --ink: #4a3525;
-      --muted: #8b735d;
-      --accent: #e59a52;
-      --accent-soft: #fde8cf;
-      --border: #eadbc6;
-      --shadow: 0 8px 22px rgba(92, 63, 38, 0.08);
+      --bg-paper-top: #fdf6e9;
+      --bg-paper-bottom: #f6e7cf;
+      --ink-brown: #4f3829;
+      --ink-soft: #7b604d;
+      --accent-orange: #f4a24a;
+      --accent-orange-soft: #fde7c7;
+      --card-white: rgba(255, 255, 255, 0.94);
     }
 
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
 
     body {
       margin: 0;
+      font-family: 'Zen Maru Gothic', 'Noto Sans TC', sans-serif;
+      color: var(--ink-brown);
+      background-color: var(--bg-paper-top);
+      background-image:
+        radial-gradient(rgba(182, 148, 112, 0.08) 1px, transparent 1px),
+        radial-gradient(rgba(255, 255, 255, 0.65) 1.2px, transparent 1.2px),
+        linear-gradient(180deg, #fdf7ec 0%, #f9eedc 52%, #f4e2c5 100%);
+      background-size: 24px 24px, 36px 36px, 100% 100%;
+      background-position: 0 0, 12px 12px, 0 0;
       min-height: 100vh;
-      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
-      color: var(--ink);
-      background:
-        radial-gradient(circle at 15% 10%, rgba(255, 248, 232, 0.9), transparent 45%),
-        radial-gradient(circle at 85% 20%, rgba(235, 244, 224, 0.7), transparent 40%),
-        linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 58%, var(--bg-bottom) 100%);
-      display: flex;
-      justify-content: center;
-      padding: 10px 10px 92px;
+      overflow-x: hidden;
     }
 
-    .app {
-      width: 100%;
-      max-width: 460px;
+    /* 暖白微陰影卡片 */
+    .diary-card {
+      background: var(--card-white);
+      border-radius: 24px;
+      box-shadow: 0 8px 24px rgba(133, 98, 66, 0.1), 0 1px 0 rgba(255, 255, 255, 0.9) inset;
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+    }
+
+    /* 下拉選單美化 */
+    .pill-select-wrap {
       position: relative;
+      background: #fffdf9;
+      border-radius: 9999px;
+      box-shadow: 0 4px 12px rgba(133, 98, 66, 0.1);
+      border: 1.5px solid #f0e1cc;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
     }
-
-    /* 頂部 Header */
-    .header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 8px;
-      padding: 2px 4px;
+    .pill-select-wrap:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(133, 98, 66, 0.14);
     }
-    .brand-title {
-      margin: 0;
-      font-size: 22px;
-      font-weight: 800;
-      letter-spacing: 0.4px;
-      white-space: nowrap;
-      line-height: 1.15;
-    }
-    .brand-sub {
-      margin: 2px 0 0;
-      font-size: 12px;
-      color: var(--muted);
-      white-space: nowrap;
-    }
-    .refresh-btn {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--ink);
-      font-size: 18px;
-      cursor: pointer;
-      box-shadow: var(--shadow);
-      flex-shrink: 0;
-    }
-    .refresh-btn:active { transform: scale(0.94); }
-
-    /* 雙下拉選單 */
-    .controls {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-    .select-box {
-      width: 100%;
-      padding: 8px 10px;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--ink);
-      font-size: 13px;
-      font-weight: 700;
-      box-shadow: var(--shadow);
-      cursor: pointer;
-    }
-
-    /* 主視覺舞台 */
-    .stage {
-      position: relative;
-      height: 205px;
-      border-radius: 22px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow);
-      background: #dff0f7;
-      margin-bottom: 8px;
-    }
-    .stage-svg, .stage-bg-img {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-    .fog-overlay {
-      position: absolute;
-      inset: 0;
-      background: rgba(242, 245, 248, 0.52);
-      backdrop-filter: blur(1.5px);
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.3s;
-    }
-    .fog-overlay.active { opacity: 1; }
-
-    .rain-layer {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      overflow: hidden;
-      display: none;
-    }
-    .rain-layer.active { display: block; }
-    .drop {
-      position: absolute;
-      width: 2px;
-      height: 13px;
-      background: rgba(110, 175, 235, 0.72);
-      border-radius: 2px;
-      animation: fall 0.75s linear infinite;
-    }
-    @keyframes fall {
-      from { transform: translateY(-20px); }
-      to { transform: translateY(230px); }
-    }
-
-    /* 左上浮動天氣卡 */
-    .weather-float {
-      position: relative;
-      z-index: 2;
-      margin: 8px;
-      padding: 8px 10px;
-      width: 176px;
-      border-radius: 16px;
-      background: rgba(255, 253, 249, 0.92);
-      border: 1px solid rgba(234, 219, 198, 0.9);
-      box-shadow: 0 4px 12px rgba(74, 53, 37, 0.08);
-    }
-    .weather-top {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .temp-big {
-      font-size: 28px;
-      font-weight: 800;
-      line-height: 1;
-    }
-    .weather-desc {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--muted);
-    }
-    .date-pill {
-      margin-top: 4px;
-      font-size: 10px;
-      font-weight: 700;
-      background: var(--accent-soft);
-      color: var(--ink);
-      padding: 2px 6px;
-      border-radius: 8px;
-      display: inline-block;
-    }
-    .meta-line {
-      margin-top: 4px;
-      font-size: 10.5px;
-      display: flex;
-      justify-content: space-between;
-      color: var(--ink);
-    }
-
-    /* 右上對話泡泡 */
-    .speech-bubble {
-      position: absolute;
-      z-index: 2;
-      top: 8px;
-      right: 8px;
-      max-width: 156px;
-      padding: 7px 10px;
-      border-radius: 14px;
-      background: rgba(255, 253, 249, 0.95);
-      border: 1px solid var(--border);
-      font-size: 11px;
-      line-height: 1.35;
-      box-shadow: 0 4px 12px rgba(74, 53, 37, 0.08);
-    }
-    .speech-bubble::after {
-      content: "";
-      position: absolute;
-      bottom: -6px;
-      right: 22px;
-      border-width: 6px 6px 0;
-      border-style: solid;
-      border-color: rgba(255, 253, 249, 0.95) transparent transparent;
-    }
-
-    /* 叮嚀卡片 + 唯一入口按鈕 */
-    .advice-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 9px 12px;
-      box-shadow: var(--shadow);
-      margin-bottom: 8px;
-    }
-    .advice-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 4px;
-    }
-    .advice-title {
-      font-size: 13px;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-    .event-badge {
-      font-size: 11px;
-      padding: 2px 7px;
-      border-radius: 999px;
-      background: #f3efe6;
-      font-weight: 700;
-    }
-    .dress-btn {
-      border: 1px solid #e3b27d;
-      background: linear-gradient(135deg, #fff5e6, #fde1bd);
-      color: var(--ink);
-      font-size: 11px;
-      font-weight: 800;
-      padding: 4px 10px;
-      border-radius: 999px;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .advice-text {
-      margin: 0;
-      font-size: 12px;
-      line-height: 1.45;
-      color: var(--ink);
-    }
-
-    /* 分頁 */
-    .tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      margin-bottom: 8px;
-    }
-    .tab-btn {
-      border: 1px solid var(--border);
-      background: rgba(255, 253, 249, 0.75);
-      color: var(--muted);
-      font-weight: 800;
-      font-size: 12.5px;
-      padding: 8px;
-      border-radius: 14px;
-      cursor: pointer;
-    }
-    .tab-btn.active {
-      background: var(--accent-soft);
-      color: var(--ink);
-      border-color: var(--accent);
-    }
-
-    .panel {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 10px;
-      box-shadow: var(--shadow);
-    }
-    .hourly-scroll {
-      display: flex;
-      gap: 7px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-      scrollbar-width: thin;
-    }
-    .hour-card {
-      flex: 0 0 74px;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 7px 5px;
-      text-align: center;
-      background: #fffcf6;
-      cursor: pointer;
-    }
-    .hour-card.active {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-    }
-    .h-date { font-size: 9.5px; color: var(--muted); }
-    .h-time { font-size: 12px; font-weight: 800; margin-bottom: 2px; }
-    .h-temp { font-size: 13px; font-weight: 800; margin-top: 2px; }
-    .h-pop { font-size: 10px; color: #4f7ea8; }
-
-    .daily-list {
-      display: grid;
-      gap: 6px;
-      margin-bottom: 10px;
-    }
-    .day-row {
-      display: grid;
-      grid-template-columns: 82px 34px 1fr auto;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 8px;
-      border-radius: 12px;
-      background: #fffcf6;
-      border: 1px solid #f0e4d2;
-      font-size: 12px;
-    }
-    .index-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-    }
-    .index-item {
-      padding: 7px 9px;
-      border-radius: 12px;
-      background: #faf4ea;
-      font-size: 11.5px;
-      display: flex;
-      justify-content: space-between;
-      gap: 6px;
-    }
-
-    /* 底部草叢結語 */
-    .footer {
-      margin-top: 12px;
-      text-align: center;
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    /* Modal */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(45, 30, 18, 0.45);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 12px;
-      z-index: 50;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      width: 100%;
-      max-width: 430px;
-      max-height: 88vh;
-      overflow-y: auto;
-      background: var(--card);
-      border-radius: 22px;
-      padding: 14px;
-      border: 1px solid var(--border);
-      box-shadow: 0 18px 40px rgba(0,0,0,0.2);
-    }
-    .modal-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-    }
-    .modal-tabs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      margin-bottom: 10px;
-    }
-    .m-tab {
-      padding: 7px 4px;
-      font-size: 11.5px;
-      font-weight: 700;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: #faf5ec;
-      cursor: pointer;
-    }
-    .m-tab.active {
-      background: var(--accent-soft);
-      border-color: var(--accent);
-    }
-    .style-grid, .scene-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      margin-bottom: 10px;
-    }
-    .choice-btn {
-      padding: 8px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: #fffcf6;
-      font-size: 11.5px;
-      font-weight: 700;
-      text-align: left;
-      cursor: pointer;
-    }
-    .choice-btn.active {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-    }
-    .field-label {
-      display: block;
-      font-size: 11.5px;
-      font-weight: 700;
-      margin: 6px 0 3px;
-    }
-    .input-box {
-      width: 100%;
-      padding: 8px 10px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      font-size: 13px;
-      margin-bottom: 8px;
-    }
-
-    /* 正方形打卡圖卡 */
-    .postcard {
-      width: 100%;
-      aspect-ratio: 1 / 1;
-      border-radius: 18px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      background: linear-gradient(180deg, #fbf4e6, #efe2cb);
-      display: grid;
-      grid-template-columns: 0.95fr 1.05fr;
-      position: relative;
-    }
-    .postcard-left {
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      background: rgba(255, 253, 249, 0.72);
-    }
-    .postcard-right {
-      position: relative;
-      height: 100%;
-    }
-    .primary-btn {
-      width: 100%;
-      margin-top: 10px;
-      padding: 10px;
+    .pill-select {
+      appearance: none;
+      background: transparent;
       border: none;
-      border-radius: 14px;
-      background: var(--accent);
-      color: #fff;
-      font-weight: 800;
-      font-size: 13px;
+      outline: none;
+      width: 100%;
+      padding: 8px 34px 8px 14px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--ink-brown);
       cursor: pointer;
+    }
+
+    /* 橫向滾動條隱藏與平滑滑動 */
+    .hourly-scroll {
+      scroll-behavior: smooth;
+      scrollbar-width: thin;
+      scrollbar-color: #e8cfa9 transparent;
+    }
+    .hourly-scroll::-webkit-scrollbar {
+      height: 6px;
+    }
+    .hourly-scroll::-webkit-scrollbar-thumb {
+      background: #e8cfa9;
+      border-radius: 9999px;
+    }
+    .hourly-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    /* 雨滴動畫 */
+    @keyframes rainFall {
+      0% { transform: translateY(-18px) translateX(6px); opacity: 0; }
+      20% { opacity: 0.85; }
+      85% { opacity: 0.75; }
+      100% { transform: translateY(290px) translateX(-18px); opacity: 0; }
+    }
+    .rain-drop {
+      position: absolute;
+      top: 0;
+      width: 2.5px;
+      height: 15px;
+      border-radius: 9999px;
+      background: linear-gradient(180deg, rgba(114, 184, 240, 0.15), rgba(91, 164, 229, 0.85));
+      animation: rainFall linear infinite;
+      pointer-events: none;
+    }
+
+    /* 雲朵與霧氣漂浮動畫 */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    .float-slow {
+      animation: floatSlow 3.8s ease-in-out infinite;
+    }
+
+    /* 三角旗微微擺動 */
+    @keyframes breeze {
+      0%, 100% { transform: rotate(-1.5deg); }
+      50% { transform: rotate(1.5deg); }
+    }
+    .breeze-anim {
+      transform-origin: top center;
+      animation: breeze 3s ease-in-out infinite;
+    }
+
+    /* 對話泡泡小尾巴 */
+    .bubble-tail::after {
+      content: '';
+      position: absolute;
+      bottom: -8px;
+      left: 50%;
+      transform: translateX(-50%) rotate(45deg);
+      width: 16px;
+      height: 16px;
+      background: #ffffff;
+      border-right: 1.5px solid #f0e3d1;
+      border-bottom: 1.5px solid #f0e3d1;
+    }
+
+    /* 狀態徽章 */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    /* 工作室視窗動畫 */
+    @keyframes modalPop {
+      from { opacity: 0; transform: translateY(16px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .modal-pop {
+      animation: modalPop 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
   </style>
 </head>
-<body>
-  <div class="app">
-    <header class="header">
-      <div>
-        <h1 class="brand-title">🐾 小黑熊的天氣日記</h1>
-        <p class="brand-sub">天氣再變，也有最適合的出門計畫 ♡</p>
+<body class="pb-6">
+
+  <!-- 主容器：手機與電腦皆有最佳繪本比例 -->
+  <div class="max-w-[540px] mx-auto px-3 pt-2.5 relative">
+    <!-- 頁首：熊掌印 + 標題與副標題 + 重新整理按鈕 -->
+    <header class="flex items-center justify-between gap-2 px-1 mb-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <!-- 熊掌 SVG 圖示 -->
+        <svg class="w-9 h-9 shrink-0" viewBox="0 0 64 64" fill="#6b442a" aria-hidden="true">
+          <ellipse cx="32" cy="41" rx="14" ry="11"/>
+          <ellipse cx="17" cy="26" rx="5.5" ry="7" transform="rotate(-20 17 26)"/>
+          <ellipse cx="27" cy="18" rx="5" ry="6.8" transform="rotate(-8 27 18)"/>
+          <ellipse cx="38" cy="18" rx="5" ry="6.8" transform="rotate(8 38 18)"/>
+          <ellipse cx="48" cy="26" rx="5.5" ry="7" transform="rotate(20 48 26)"/>
+        </svg>
+        <div class="min-w-0">
+          <h1 class="text-[22px] leading-tight font-black tracking-wide text-[#4a3222] whitespace-nowrap">小黑熊的天氣日記</h1>
+          <p class="text-[12px] font-bold text-[#7f6450] whitespace-nowrap mt-0.5">天氣再變，也有最適合的出門計畫 ♡</p>
+        </div>
       </div>
-      <button id="refreshBtn" class="refresh-btn" title="重新整理天氣">↻</button>
+      <button id="refreshBtn" title="重新整理即時氣象" class="w-9 h-9 rounded-full bg-white/80 hover:bg-white shadow-sm border border-[#eedec8] flex items-center justify-center text-[#6b442a] transition active:scale-95 shrink-0">
+        <svg id="refreshIcon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+          <path d="M3 3v5h5"/>
+          <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+          <path d="M16 16h5v5"/>
+        </svg>
+      </button>
     </header>
 
-    <section class="controls">
-      <select id="citySelect" class="select-box"></select>
-      <select id="modeSelect" class="select-box">
-        <option value="bike">🛵 騎車外出</option>
-        <option value="transit">🚌 搭車走路</option>
-        <option value="car">🚗 開車出門</option>
-        <option value="event">🎪 辦戶外活動</option>
-      </select>
-    </section>
-
-    <section class="stage" id="mainStage">
-      <img id="customBgImg" class="stage-bg-img" style="display:none;" alt="自訂背景" />
-      <svg id="stageSvg" class="stage-svg" viewBox="0 0 460 205" preserveAspectRatio="xMidYMid slice"></svg>
-      <div id="rainLayer" class="rain-layer"></div>
-      <div id="fogOverlay" class="fog-overlay"></div>
-
-      <div class="weather-float">
-        <div class="weather-top">
-          <div id="mainWeatherIcon"></div>
-          <div>
-            <div class="temp-big" id="mainTemp">24°</div>
-            <div class="weather-desc" id="mainDesc">晴時多雲</div>
-          </div>
-        </div>
-        <div class="date-pill" id="mainDateTime">2026/12/23 週三 17:00</div>
-        <div class="meta-line">
-          <span id="mainPop">☔ 5%</span>
-          <span id="mainPm25">PM2.5 12</span>
-        </div>
+    <!-- 頂部 2 個下拉選單並排（移除多餘模擬選單） -->
+    <div class="grid grid-cols-2 gap-2 mb-2">
+      <!-- 選單 1：縣市 -->
+      <div class="pill-select-wrap flex items-center">
+        <select id="citySelect" class="pill-select" aria-label="選擇縣市">
+          <option value="taipei">📍 台北市</option>
+          <option value="newtaipei">📍 新北市</option>
+          <option value="taoyuan">📍 桃園市</option>
+          <option value="hsinchu">📍 新竹市</option>
+          <option value="taichung" selected>📍 台中市</option>
+          <option value="tainan">📍 台南市</option>
+          <option value="kaohsiung">📍 高雄市</option>
+          <option value="yilan">📍 宜蘭縣</option>
+          <option value="hualien">📍 花蓮縣</option>
+        </select>
+        <svg class="w-4 h-4 text-[#7c5d45] pointer-events-none absolute right-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m6 9 6 6 6-6"/>
+        </svg>
       </div>
 
-      <div class="speech-bubble" id="speechBubble">今天也是元氣滿滿的一天！</div>
-    </section>
-
-    <section class="advice-card">
-      <div class="advice-head">
-        <div class="advice-title">
-          <span>📣 今日小黑熊叮嚀</span>
-          <span id="eventBadge" class="event-badge" style="display:none;"></span>
-        </div>
-        <button id="openStudioBtn" class="dress-btn">✨ 裝扮與打卡</button>
+      <!-- 選單 2：目的與交通 -->
+      <div class="pill-select-wrap flex items-center">
+        <select id="modeSelect" class="pill-select" aria-label="選擇目的與交通">
+          <option value="scooter" selected>🛵 騎車外出</option>
+          <option value="transit">🚌 搭車走路</option>
+          <option value="car">🚗 開車出門</option>
+          <option value="event">🎪 辦戶外活動</option>
+        </select>
+        <svg class="w-4 h-4 text-[#7c5d45] pointer-events-none absolute right-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m6 9 6 6 6-6"/>
+        </svg>
       </div>
-      <p class="advice-text" id="adviceText">載入中...</p>
-    </section>
-
-    <div class="tabs">
-      <button id="tabHourlyBtn" class="tab-btn active">⏰ 未來3天逐時</button>
-      <button id="tabDailyBtn" class="tab-btn">📅 一週7天＋生活指數</button>
     </div>
 
-    <section class="panel" id="panelHourly">
-      <div class="hourly-scroll" id="hourlyList"></div>
-    </section>
+    <!-- 主視覺舞台（緊湊高度，讓手機第一屏能完整看見逐時預報卡片） -->
+    <section id="heroStage" class="relative rounded-[24px] overflow-hidden shadow-[0_8px_22px_rgba(128,92,60,0.13)] border-2 border-white/90 mb-2 h-[206px] sm:h-[228px]">
+      <!-- 預留自訂 PNG 背景圖層 -->
+      <img id="customBgImg" src="" alt="自訂天氣日記背景" class="hidden absolute inset-0 w-full h-full object-cover z-0" />
 
-    <section class="panel" id="panelDaily" style="display:none;">
-      <div class="daily-list" id="dailyList"></div>
-      <div class="index-grid" id="indexGrid"></div>
-    </section>
+      <!-- 動態插畫 SVG 舞台（天空、樹叢、紅瓦小屋、白柵欄、交通道具、台灣小黑熊、小花叢） -->
+      <svg id="sceneSvg" viewBox="0 0 520 310" class="w-full h-full absolute inset-0 z-0" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <linearGradient id="skySunny" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#c9e4f2"/>
+            <stop offset="55%" stop-color="#eef5ef"/>
+            <stop offset="100%" stop-color="#fdf4e3"/>
+          </linearGradient>
+          <linearGradient id="skyCloudy" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#d5dfe4"/>
+            <stop offset="60%" stop-color="#eceee9"/>
+            <stop offset="100%" stop-color="#f7efe0"/>
+          </linearGradient>
+          <linearGradient id="skyRainy" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#b9cbd9"/>
+            <stop offset="62%" stop-color="#dbe3e6"/>
+            <stop offset="100%" stop-color="#ede7dc"/>
+          </linearGradient>
+          <linearGradient id="skyNight" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#536685"/>
+            <stop offset="68%" stop-color="#8596ad"/>
+            <stop offset="100%" stop-color="#dcd4c2"/>
+          </linearGradient>
+          <linearGradient id="headlightBeam" x1="0" y1="0" x2="1" y2="0.2">
+            <stop offset="0%" stop-color="#fff099" stop-opacity="0.82"/>
+            <stop offset="100%" stop-color="#fff6c2" stop-opacity="0"/>
+          </linearGradient>
+          <linearGradient id="fogLayerGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#f5f8fa" stop-opacity="0.58"/>
+            <stop offset="50%" stop-color="#eef3f5" stop-opacity="0.72"/>
+            <stop offset="100%" stop-color="#f7f4ec" stop-opacity="0.65"/>
+          </linearGradient>
+        </defs>
 
-    <footer class="footer">
-      🌿 小花草叢陪你散步 · 和小黑熊一起，迎接更美好的每一天 ♡
-    </footer>
-  </div>
+        <!-- 天空底色 -->
+        <rect id="skyRect" x="0" y="0" width="520" height="310" fill="url(#skySunny)"/>
 
-  <!-- 造型與打卡工作室 Modal -->
-  <div id="studioModal" class="modal-backdrop">
-    <div class="modal">
-      <div class="modal-top">
-        <strong>✨ 小黑熊造型與打卡工作室</strong>
-        <label style="font-size:11.5px; cursor:pointer;">
-          <input type="checkbox" id="vipToggle" /> VIP 預覽
-        </label>
-        <button id="closeStudioBtn" style="border:none;background:none;font-size:18px;cursor:pointer;">✕</button>
-      </div>
+        <!-- 軟萌白雲 -->
+        <g id="skyClouds" opacity="0.85">
+          <path d="M235 66 c0-11 10-19 22-17 c4-10 17-15 28-9 c8-1 15 4 17 11 c8 1 14 7 14 15 z" fill="#ffffff"/>
+          <path d="M405 54 c0-8 8-14 17-12 c3-7 13-11 21-6 c6-1 11 3 13 8 c6 1 10 5 10 10 z" fill="#ffffff" opacity="0.8"/>
+        </g>
 
-      <div class="modal-tabs">
-        <button class="m-tab active" data-mtab="outfit">👕 穿搭風格</button>
-        <button class="m-tab" data-mtab="scene">🏠 場景與招牌</button>
-        <button class="m-tab" data-mtab="card">📸 期許與打卡</button>
-      </div>
+        <!-- 右後側大樹叢 -->
+        <g id="backTrees">
+          <circle cx="430" cy="88" r="56" fill="#9bc269"/>
+          <circle cx="482" cy="112" r="52" fill="#89b556"/>
+          <circle cx="385" cy="118" r="42" fill="#a8cc74"/>
+          <circle cx="458" cy="160" r="46" fill="#7ea94d"/>
+          <circle cx="508" cy="170" r="40" fill="#96be64"/>
+          <!-- 小白花點綴 -->
+          <circle cx="468" cy="148" r="5" fill="#fffdf6"/>
+          <circle cx="468" cy="148" r="2" fill="#f6b93b"/>
+        </g>
 
-      <div id="mTabOutfit">
-        <div class="style-grid" id="outfitGrid"></div>
-      </div>
+        <!-- 地面草坡與石板小徑 -->
+        <path d="M0 245 Q150 225 270 242 T520 236 L520 310 L0 310 Z" fill="#cde0a3"/>
+        <path d="M210 255 Q310 238 415 246 T520 252 L520 310 L170 310 Z" fill="#f2dfc2"/>
+        <ellipse cx="365" cy="272" rx="145" ry="26" fill="#edd3b1" opacity="0.7"/>
+        <!-- 可愛石板小徑 -->
+        <ellipse cx="322" cy="264" rx="16" ry="5" fill="#e6ceb0" opacity="0.85"/>
+        <ellipse cx="352" cy="274" rx="18" ry="5.5" fill="#e6ceb0" opacity="0.85"/>
+        <ellipse cx="384" cy="268" rx="14" ry="4.5" fill="#e6ceb0" opacity="0.8"/>
+        <ellipse cx="294" cy="278" rx="15" ry="5" fill="#e6ceb0" opacity="0.75"/>
 
-      <div id="mTabScene" style="display:none;">
-        <div class="scene-grid" id="sceneGrid"></div>
-        <label class="field-label" id="signLabel">自訂招牌／門牌文字</label>
-        <input id="signInput" class="input-box" maxlength="12" placeholder="例如：小美的家" />
-        <label class="field-label">自訂公車號碼（搭車走路時顯示）</label>
-        <input id="busInput" class="input-box" maxlength="6" placeholder="例如：307" />
-      </div>
+        <!-- 動態生活場景建築層（6 大場景＋自訂招牌，已右移避免遮擋） -->
+        <g id="sceneBuildingLayer"></g>
 
-      <div id="mTabCard" style="display:none;">
-        <label class="field-label">今天想做的事或早安期許（同步顯示在泡泡）</label>
-        <input id="wishInput" class="input-box" maxlength="36" placeholder="例如：準時下班去喝杯熱奶茶！" />
-        <div class="postcard" id="postcardPreview">
-          <div class="postcard-left">
-            <div>
-              <div style="font-size:11px;color:#8b735d;" id="pcDate">2026/12/23 週三</div>
-              <div style="font-size:14px;font-weight:800;" id="pcCity">台中市</div>
-            </div>
-            <div style="display:flex;align-items:center;gap:6px;">
-              <div id="pcIcon"></div>
-              <div>
-                <div style="font-size:26px;font-weight:800;line-height:1;" id="pcTemp">24°</div>
-                <div style="font-size:11px;color:#8b735d;" id="pcDesc">晴時多雲</div>
-              </div>
-            </div>
-            <div style="font-size:10.5px;color:#4a3525;" id="pcOutfitLabel">穿搭：短袖＋短褲</div>
-          </div>
-          <div class="postcard-right">
-            <svg id="postcardSvg" viewBox="0 0 230 220" style="width:100%;height:100%;display:block;"></svg>
-            <div id="pcBubble" style="position:absolute;top:8px;right:8px;max-width:130px;background:#fffdf9;border:1px solid #eadbc6;border-radius:10px;padding:5px 7px;font-size:9.5px;line-height:1.25;"></div>
+        <!-- 白色木柵欄 -->
+        <g id="whiteFence">
+          <rect x="180" y="218" width="102" height="6" rx="3" fill="#f7f2ea" stroke="#d9cbb7" stroke-width="1.2"/>
+          <rect x="180" y="236" width="102" height="6" rx="3" fill="#f7f2ea" stroke="#d9cbb7" stroke-width="1.2"/>
+          <rect x="190" y="206" width="11" height="44" rx="4" fill="#fffdf9" stroke="#d9cbb7" stroke-width="1.2"/>
+          <rect x="210" y="206" width="11" height="44" rx="4" fill="#fffdf9" stroke="#d9cbb7" stroke-width="1.2"/>
+          <rect x="230" y="206" width="11" height="44" rx="4" fill="#fffdf9" stroke="#d9cbb7" stroke-width="1.2"/>
+          <rect x="250" y="206" width="11" height="44" rx="4" fill="#fffdf9" stroke="#d9cbb7" stroke-width="1.2"/>
+          <rect x="270" y="206" width="11" height="44" rx="4" fill="#fffdf9" stroke="#d9cbb7" stroke-width="1.2"/>
+
+          <!-- 右側白柵欄 -->
+          <rect x="440" y="218" width="84" height="6" rx="3" fill="#f7f2ea" stroke="#d9cbb7" stroke-width="1.2"/>
+          <rect x="440" y="236" width="84" height="6" rx="3" fill="#f7f2ea" stroke="#d9cbb7" stroke-width="1.2"/>
+          <rect x="448" y="205" width="11" height="45" rx="4" fill="#fffdf9" stroke="#d9cbb7" stroke-width="1.2"/>
+          <rect x="468" y="205" width="11" height="45" rx="4" fill="#fffdf9" stroke="#d9cbb7" stroke-width="1.2"/>
+          <rect x="488" y="205" width="11" height="45" rx="4" fill="#fffdf9" stroke="#d9cbb7" stroke-width="1.2"/>
+          <rect x="508" y="205" width="11" height="45" rx="4" fill="#fffdf9" stroke="#d9cbb7" stroke-width="1.2"/>
+        </g>
+
+        <!-- 動態場景道具區（依交通/活動選單切換） -->
+        <g id="scenePropLayer"></g>
+
+        <!-- 主角：台灣小黑熊（依溫度與天氣動態換裝） -->
+        <g id="bearLayer" transform="translate(304, 152)"></g>
+
+        <!-- 前景小花草叢 -->
+        <g id="frontFlowers">
+          <ellipse cx="222" cy="272" rx="36" ry="22" fill="#89b559"/>
+          <ellipse cx="260" cy="278" rx="28" ry="18" fill="#9bc56a"/>
+          <ellipse cx="192" cy="282" rx="26" ry="17" fill="#7ea84e"/>
+          <circle cx="212" cy="264" r="5" fill="#fffdf5"/><circle cx="212" cy="264" r="2" fill="#f6b93b"/>
+          <circle cx="236" cy="270" r="4.5" fill="#fffdf5"/><circle cx="236" cy="270" r="1.8" fill="#f6b93b"/>
+          <circle cx="256" cy="266" r="5" fill="#fffdf5"/><circle cx="256" cy="266" r="2" fill="#f6b93b"/>
+        </g>
+
+        <!-- 起霧遮罩層（能見度 < 1000m 啟動） -->
+        <g id="fogOverlay" class="hidden">
+          <rect x="0" y="0" width="520" height="310" fill="url(#fogLayerGrad)"/>
+          <ellipse cx="130" cy="220" rx="180" ry="38" fill="#ffffff" opacity="0.45"/>
+          <ellipse cx="420" cy="180" rx="190" ry="42" fill="#ffffff" opacity="0.4"/>
+        </g>
+      </svg>
+
+      <!-- 雨滴特效層（下雨時 JS 動態生成） -->
+      <div id="rainLayer" class="hidden absolute inset-0 pointer-events-none z-10 overflow-hidden"></div>
+
+      <!-- 左上角：浮動氣象資訊卡（收緊內距） -->
+      <div class="absolute top-2 left-2 z-20 w-[166px] sm:w-[184px] rounded-[18px] bg-[#fffdf9]/92 backdrop-blur-sm p-2.5 shadow-[0_5px_14px_rgba(120,86,56,0.14)] border border-white">
+        <div class="flex items-center gap-1.5">
+          <!-- 擬人化有表情天氣大圖示 -->
+          <div id="heroWeatherIcon" class="w-10 h-10 shrink-0 flex items-center justify-center"></div>
+          <div>
+            <div id="heroTemp" class="text-[1.95rem] leading-none font-black text-[#4d3424] tracking-tight">--°</div>
           </div>
         </div>
-        <button id="downloadCardBtn" class="primary-btn">📥 下載／分享打卡圖</button>
+        <div class="flex items-center justify-between mt-1 px-0.5">
+          <span id="heroCondition" class="text-[0.88rem] font-black text-[#513726]">載入中</span>
+          <span id="eventBadge" class="hidden status-badge !py-0.5 !px-1.5 !text-[0.68rem]"></span>
+        </div>
+        <div id="heroTimePill" class="mt-1 inline-block px-2.5 py-0.5 rounded-full bg-[#fce7c6] text-[#7a5430] text-[0.7rem] font-bold">
+          今天 --:00
+        </div>
+        <div class="mt-1.5 space-y-0.5 text-[0.74rem] font-bold text-[#5d4231]">
+          <div class="flex items-center justify-between">
+            <span class="flex items-center gap-1"><span>☂️</span>降雨機率</span>
+            <span id="heroPop" class="font-black text-[#3e7cb1]">--%</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="flex items-center gap-1"><span>🫧</span>PM2.5</span>
+            <span id="heroPm25" class="font-black text-[#5a7d4a]">-- µg/m³</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右上角：小黑熊白色對話泡泡 -->
+      <div class="absolute top-2 right-2 z-20 max-w-[140px] sm:max-w-[158px]">
+        <div id="bearBubble" class="bubble-tail relative bg-white rounded-[18px] px-2.5 py-1.5 shadow-[0_5px_14px_rgba(110,78,50,0.14)] border border-[#f0e3d1] text-center text-[0.75rem] leading-snug font-black text-[#4e3525]">
+          出門天氣不錯，記得帶上水壺喔！
+        </div>
+      </div>
+    </section>
+
+    <!-- 今日小黑熊叮嚀卡片（緊湊間距 + 右側唯一一顆「✨ 裝扮與打卡」按鈕） -->
+    <section class="diary-card p-2.5 mb-2 flex items-start gap-2 relative overflow-hidden">
+      <div class="text-[1.25rem] leading-none mt-0.5 select-none">📣</div>
+      <div class="flex-1 min-w-0">
+        <div class="flex items-center justify-between gap-1.5 flex-wrap">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <h2 class="text-[0.94rem] font-black text-[#4b3324]">今日小黑熊叮嚀</h2>
+            <span id="feelsLikeTag" class="text-[0.68rem] font-bold px-2 py-0.5 rounded-full bg-[#f7ecdb] text-[#846145]">體感 --°C</span>
+          </div>
+          <button id="openStudioBtn" class="relative z-10 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-gradient-to-r from-[#ffebd0] to-[#fde0b8] hover:from-[#ffe3bd] hover:to-[#fcd49e] text-[#6b4122] text-[0.72rem] font-black border border-[#f2c891] shadow-sm transition active:scale-95 whitespace-nowrap">
+            <span>✨</span>裝扮與打卡
+          </button>
+        </div>
+        <p id="adviceText" class="text-[0.8rem] font-bold text-[#614533] leading-snug mt-1 pr-3">
+          正在為您整理最適合的穿搭與出門提醒...
+        </p>
+      </div>
+      <!-- 右側熊掌浮水印 -->
+      <svg class="w-8 h-8 absolute right-3 bottom-1.5 opacity-15 pointer-events-none" viewBox="0 0 64 64" fill="#9c7352" aria-hidden="true">
+        <ellipse cx="32" cy="41" rx="14" ry="11"/>
+        <ellipse cx="17" cy="26" rx="5.5" ry="7" transform="rotate(-20 17 26)"/>
+        <ellipse cx="27" cy="18" rx="5" ry="6.8" transform="rotate(-8 27 18)"/>
+        <ellipse cx="38" cy="18" rx="5" ry="6.8" transform="rotate(8 38 18)"/>
+        <ellipse cx="48" cy="26" rx="5.5" ry="7" transform="rotate(20 48 26)"/>
+      </svg>
+    </section>
+
+    <!-- 底部雙分頁卡片 -->
+    <section class="diary-card overflow-hidden mb-2">
+      <!-- 分頁切換列 -->
+      <div class="grid grid-cols-2 bg-[#f3e6d3] p-1">
+        <button id="tabHourly" class="py-2 px-2 rounded-[16px] text-[0.86rem] font-black flex items-center justify-center gap-1.5 transition-all bg-[#fce0b6] text-[#4c3323] shadow-sm">
+          <span>⏰</span>未來3天逐時
+        </button>
+        <button id="tabWeekly" class="py-2 px-2 rounded-[16px] text-[0.86rem] font-black flex items-center justify-center gap-1.5 transition-all text-[#83664f] hover:text-[#4c3323]">
+          <span>📅</span>一週7天＋生活指數
+        </button>
+      </div>
+
+      <!-- 分頁 A：未來 3 天逐時（每 1 小時一格，共 72 小時） -->
+      <div id="panelHourly" class="p-2.5">
+        <div class="flex items-center justify-between px-1 mb-1.5">
+          <span class="text-[0.72rem] font-bold text-[#8a6d56]">點擊任一小時，小黑熊會同步換裝提醒喔（共 72 小時）</span>
+          <div class="flex gap-1">
+            <button id="scrollLeftBtn" class="w-6 h-6 rounded-full bg-[#f6ebd9] hover:bg-[#edd9ba] text-[#6d4e37] font-black flex items-center justify-center transition">‹</button>
+            <button id="scrollRightBtn" class="w-6 h-6 rounded-full bg-[#f6ebd9] hover:bg-[#edd9ba] text-[#6d4e37] font-black flex items-center justify-center transition">›</button>
+          </div>
+        </div>
+        <div id="hourlyList" class="hourly-scroll flex gap-1.5 overflow-x-auto pb-1.5 px-0.5"></div>
+      </div>
+
+      <!-- 分頁 B：一週 7 天＋生活指數 -->
+      <div id="panelWeekly" class="hidden p-3 space-y-3">
+        <!-- 未來一週趨勢 -->
+        <div class="rounded-[18px] bg-[#fffaf2] border border-[#f2e4cf] p-3">
+          <div class="flex items-center gap-1.5 mb-2.5">
+            <span>🌡️</span>
+            <h3 class="text-[0.92rem] font-black text-[#4d3424]">未來一週天氣趨勢</h3>
+          </div>
+          <div id="weeklyList" class="grid grid-cols-7 gap-1 text-center"></div>
+        </div>
+
+        <!-- 6 個日系生活指數 -->
+        <div class="rounded-[18px] bg-[#fffaf2] border border-[#f2e4cf] p-3">
+          <div class="flex items-center gap-1.5 mb-2.5">
+            <span>❤️</span>
+            <h3 class="text-[0.92rem] font-black text-[#4d3424]">日系生活指數</h3>
+          </div>
+          <div id="lifeIndexGrid" class="grid grid-cols-2 gap-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 底部小花草叢裝飾與結語 -->
+    <footer class="relative mt-2 pt-3 pb-5 text-center overflow-hidden rounded-b-[24px]">
+      <!-- 左右小花草叢 SVG -->
+      <svg class="w-28 h-16 absolute left-0 bottom-0 pointer-events-none" viewBox="0 0 120 70">
+        <ellipse cx="26" cy="58" rx="40" ry="26" fill="#9bc269"/>
+        <ellipse cx="64" cy="64" rx="34" ry="20" fill="#b4d284"/>
+        <circle cx="22" cy="44" r="6" fill="#fffdf6"/><circle cx="22" cy="44" r="2.5" fill="#f5b841"/>
+        <circle cx="48" cy="50" r="5" fill="#fffdf6"/><circle cx="48" cy="50" r="2" fill="#f5b841"/>
+      </svg>
+      <svg class="w-28 h-16 absolute right-0 bottom-0 pointer-events-none" viewBox="0 0 120 70">
+        <ellipse cx="94" cy="58" rx="40" ry="26" fill="#9bc269"/>
+        <ellipse cx="56" cy="64" rx="34" ry="20" fill="#b4d284"/>
+        <circle cx="96" cy="44" r="6" fill="#fffdf6"/><circle cx="96" cy="44" r="2.5" fill="#f5b841"/>
+        <circle cx="70" cy="50" r="5" fill="#fffdf6"/><circle cx="70" cy="50" r="2" fill="#f5b841"/>
+      </svg>
+      <p class="relative z-10 text-[0.9rem] font-black text-[#694c36] tracking-wide">
+        和小黑熊一起，<br/>迎接更美好的每一天 ♡
+      </p>
+      <div class="relative z-10 mt-1 text-[0.68rem] font-bold text-[#9c826c]" id="dataSourceNote">
+        資料來源：Open-Meteo 即時氣象與空氣品質
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- 小黑熊造型與打卡工作室 彈出視窗 -->
+  <div id="studioModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 bg-[#3d2b1f]/45 backdrop-blur-xs">
+    <div class="modal-pop w-full max-w-[460px] max-h-[90vh] bg-[#fffaf2] rounded-[28px] shadow-2xl border-2 border-white flex flex-col overflow-hidden">
+      <!-- 視窗標題列 -->
+      <div class="px-4 py-3 bg-[#fdebd2] border-b border-[#f0dcc0] flex items-center justify-between gap-2 shrink-0">
+        <div>
+          <h3 class="text-[1rem] font-black text-[#4a3222]">✨ 小黑熊造型與打卡工作室</h3>
+          <p class="text-[0.7rem] font-bold text-[#8a684d]">設定自動儲存，主畫面保持純淨明信片質感</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <!-- VIP 體驗開關 -->
+          <label class="inline-flex items-center gap-1.5 px-2 py-1 rounded-full bg-white/80 border border-[#e8cfa9] cursor-pointer select-none">
+            <input id="vipToggle" type="checkbox" class="accent-[#e89238] w-3.5 h-3.5" />
+            <span class="text-[0.68rem] font-black text-[#8f581d]">VIP體驗</span>
+          </label>
+          <button id="closeStudioBtn" class="w-8 h-8 rounded-full bg-white/90 hover:bg-white text-[#6b442a] font-black flex items-center justify-center shadow-xs transition active:scale-95" aria-label="關閉視窗">✕</button>
+        </div>
+      </div>
+
+      <!-- 3 個頁籤 -->
+      <div class="grid grid-cols-3 gap-1 p-2 bg-[#f5e8d5] shrink-0">
+        <button data-studio-tab="outfit" class="studio-tab-btn py-1.5 px-1 rounded-[14px] text-[0.78rem] font-black bg-[#fffdf9] text-[#4a3222] shadow-xs">👕 穿搭風格</button>
+        <button data-studio-tab="scene" class="studio-tab-btn py-1.5 px-1 rounded-[14px] text-[0.78rem] font-black text-[#84664e]">🏠 場景與招牌</button>
+        <button data-studio-tab="postcard" class="studio-tab-btn py-1.5 px-1 rounded-[14px] text-[0.78rem] font-black text-[#84664e]">📸 今日期許打卡</button>
+      </div>
+
+      <!-- 視窗內容區（可捲動） -->
+      <div class="p-3.5 overflow-y-auto flex-1 space-y-3">
+        <!-- 頁籤 1：穿搭風格 -->
+        <div id="studioTabOutfit" class="space-y-2">
+          <p class="text-[0.74rem] font-bold text-[#7f6450]">下雨天會自動加上雨傘或黃色兩件式雨衣；空污 PM2.5 &gt; 35 自動戴口罩。</p>
+          <div id="outfitGrid" class="grid grid-cols-1 gap-2"></div>
+        </div>
+
+        <!-- 頁籤 2：場景與招牌 -->
+        <div id="studioTabScene" class="hidden space-y-3">
+          <div id="sceneGrid" class="grid grid-cols-2 gap-2"></div>
+          <div id="sceneSignInputWrap" class="rounded-[18px] bg-white border border-[#eedec8] p-3 space-y-2">
+            <label id="sceneSignLabel" for="sceneSignInput" class="block text-[0.78rem] font-black text-[#5c402e]">專屬招牌文字</label>
+            <input id="sceneSignInput" type="text" maxlength="10" placeholder="例如：小美的家" class="w-full px-3 py-2 rounded-[12px] bg-[#fffaf2] border border-[#e6d1b5] text-[0.86rem] font-bold text-[#4a3222] focus:outline-none focus:border-[#f4a24a]" />
+          </div>
+          <div id="busNumberWrap" class="rounded-[18px] bg-white border border-[#eedec8] p-3 space-y-2">
+            <label for="busNumberInput" class="block text-[0.78rem] font-black text-[#5c402e]">🚌 自訂公車號碼（選「搭車走路」時印在站牌上）</label>
+            <input id="busNumberInput" type="text" maxlength="6" placeholder="例如：307" class="w-full px-3 py-2 rounded-[12px] bg-[#fffaf2] border border-[#e6d1b5] text-[0.86rem] font-bold text-[#4a3222] focus:outline-none focus:border-[#f4a24a]" />
+          </div>
+        </div>
+
+        <!-- 頁籤 3：今日期許與打卡圖卡 -->
+        <div id="studioTabPostcard" class="hidden space-y-3">
+          <div class="rounded-[18px] bg-white border border-[#eedec8] p-3 space-y-1.5">
+            <label for="customWishInput" class="block text-[0.78rem] font-black text-[#5c402e]">💬 今天想做的事或早安期許（同步顯示於主畫面泡泡）</label>
+            <input id="customWishInput" type="text" maxlength="24" placeholder="留白則自動顯示小黑熊貼心提醒" class="w-full px-3 py-2 rounded-[12px] bg-[#fffaf2] border border-[#e6d1b5] text-[0.84rem] font-bold text-[#4a3222] focus:outline-none focus:border-[#f4a24a]" />
+          </div>
+
+          <!-- 即時預覽：純淨無按鈕的正方形打卡圖卡 -->
+          <div class="flex flex-col items-center">
+            <div id="postcardCapture" class="relative w-full max-w-[340px] aspect-square rounded-[24px] overflow-hidden shadow-lg border-4 border-white bg-gradient-to-br from-[#fdf7ec] via-[#f9eedc] to-[#f2dfc2] p-3.5 flex flex-col justify-between">
+              <!-- 頂部：小標題 -->
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[1.1rem]">🐾</span>
+                  <span class="text-[0.86rem] font-black text-[#4a3222] tracking-wide">小黑熊的天氣日記</span>
+                </div>
+                <span id="pcCityBadge" class="text-[0.68rem] font-black px-2 py-0.5 rounded-full bg-white/85 text-[#7a5430] border border-[#eedec8]">📍 台中市</span>
+              </div>
+
+              <!-- 中間：左側資訊 + 右側專屬插畫與泡泡 -->
+              <div class="grid grid-cols-12 gap-2 items-end flex-1 my-2">
+                <!-- 左側：完整日期、氣溫、可愛表情圖示 -->
+                <div class="col-span-5 bg-white/92 rounded-[18px] p-2.5 shadow-sm border border-white flex flex-col justify-between h-full">
+                  <div>
+                    <div id="pcDate" class="text-[0.66rem] font-black text-[#8a684d]">2026/12/23 週三</div>
+                    <div id="pcTime" class="text-[0.62rem] font-bold text-[#a68970]">17:00</div>
+                  </div>
+                  <div class="flex flex-col items-center my-1">
+                    <div id="pcWeatherIcon" class="w-12 h-12 flex items-center justify-center"></div>
+                    <div id="pcTemp" class="text-[1.9rem] leading-none font-black text-[#4a3222] mt-0.5">--°</div>
+                    <div id="pcCondition" class="text-[0.76rem] font-black text-[#614533] mt-0.5">大晴天</div>
+                  </div>
+                  <div class="space-y-0.5 text-[0.62rem] font-bold text-[#614533] border-t border-[#f2e4cf] pt-1.5">
+                    <div class="flex justify-between"><span>☂ 降雨</span><span id="pcPop" class="font-black text-[#3e7cb1]">--%</span></div>
+                    <div class="flex justify-between"><span>🫧 PM2.5</span><span id="pcPm25" class="font-black text-[#5a7d4a]">--</span></div>
+                  </div>
+                </div>
+
+                <!-- 右側：對話泡泡 + 專屬場景小黑熊迷你舞台 -->
+                <div class="col-span-7 relative h-full rounded-[18px] overflow-hidden border-2 border-white shadow-sm bg-[#e7f5fb]">
+                  <div id="pcMiniScene" class="w-full h-full"></div>
+                  <div id="pcWishBubble" class="absolute top-2 left-2 right-2 bg-white/95 rounded-[14px] px-2 py-1 text-center text-[0.66rem] leading-tight font-black text-[#4a3222] shadow-xs border border-[#f0e3d1]">
+                    出門天氣不錯，記得帶上水壺喔！
+                  </div>
+                </div>
+              </div>
+
+              <!-- 底部結語 -->
+              <div class="text-center text-[0.66rem] font-bold text-[#8a6d56]">
+                和小黑熊一起，迎接更美好的每一天 ♡
+              </div>
+            </div>
+
+            <button id="downloadPostcardBtn" class="mt-3 w-full max-w-[340px] py-2.5 rounded-full bg-gradient-to-r from-[#f4a24a] to-[#e88a35] hover:from-[#eb983f] hover:to-[#de7f2a] text-white text-[0.9rem] font-black shadow-md transition active:scale-98 flex items-center justify-center gap-1.5">
+              <span>📥</span>下載／分享打卡圖
+            </button>
+            <p id="downloadStatusMsg" class="mt-1.5 text-[0.7rem] font-bold text-[#8a6d56] h-4"></p>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 
   <script>
-    // 預留未來自訂 PNG 圖片替換區
+    /**
+     * 預留圖片替換接口（未來若上傳自己畫好的 PNG 檔名，改為 enabled: true 並填入路徑即可）
+     * 包含 6 套穿搭去背圖與 6 大生活場景背景圖的檔名接口
+     */
     const CUSTOM_IMAGES = {
       enabled: false,
       backgrounds: {
-        home: "bg_home.png",
-        office: "bg_office.png",
-        school: "bg_school.png",
-        hospital: "bg_hospital.png",
-        mall: "bg_mall.png",
-        park: "bg_park.png"
+        sunny: 'bg-sunny.png',
+        cloudy: 'bg-cloudy.png',
+        rainy: 'bg-rainy.png',
+        foggy: 'bg-foggy.png'
+      },
+      scenes: {
+        home: 'scene-home.png',
+        office: 'scene-office.png',
+        school: 'scene-school.png',
+        hospital: 'scene-hospital.png',
+        mall: 'scene-mall.png',
+        park: 'scene-park.png'
       },
       outfits: {
-        sport: "bear_sport.png",
-        office: "bear_office.png",
-        student: "bear_student.png",
-        beach: "bear_beach.png",
-        autumn: "bear_autumn.png",
-        winter: "bear_winter.png"
+        sport: 'outfit-sport.png',
+        office: 'outfit-office.png',
+        student: 'outfit-student.png',
+        beach: 'outfit-beach.png',
+        autumn: 'outfit-autumn.png',
+        winter: 'outfit-winter.png'
       }
     };
 
-    const CITIES = [
-      { name: "台北市", lat: 25.033, lon: 121.5654 },
-      { name: "新北市", lat: 25.0169, lon: 121.4627 },
-      { name: "桃園市", lat: 24.9936, lon: 121.301 },
-      { name: "新竹市", lat: 24.8138, lon: 120.9675 },
-      { name: "台中市", lat: 24.1477, lon: 120.6736, default: true },
-      { name: "台南市", lat: 22.9998, lon: 120.227 },
-      { name: "高雄市", lat: 22.6273, lon: 120.3014 },
-      { name: "宜蘭縣", lat: 24.7021, lon: 121.7378 },
-      { name: "花蓮縣", lat: 23.9872, lon: 121.6016 }
+    const STORAGE_KEY = 'bearWeatherDiary_studio_v1';
+
+    const OUTFIT_OPTIONS = [
+      { id: 'auto', icon: '🌡️', name: '自動天氣穿搭', desc: '免費基礎版：依氣溫自動切換', vip: false },
+      { id: 'sport', icon: '⚾', name: '運動休閒風', desc: '棒球帽＋T恤＋運動褲＋球鞋＋後背包', vip: true },
+      { id: 'office', icon: '💼', name: '上班族正式風', desc: '襯衫西裝外套＋公事包＋皮鞋', vip: true },
+      { id: 'student', icon: '🎒', name: '青春學生風', desc: '學院制服＋書包＋學生鞋', vip: true },
+      { id: 'beach', icon: '🌴', name: '夏日海灘風', desc: '遮陽草帽＋清涼花襯衫短褲＋夾腳拖', vip: true },
+      { id: 'autumn', icon: '🍂', name: '秋日微涼風', desc: '卡其薄風衣＋長褲＋帥氣馬靴', vip: true },
+      { id: 'winter', icon: '❄️', name: '冬日雪地風', desc: '毛帽＋圍巾＋厚夾克＋厚棉褲＋蓬蓬雪靴', vip: true }
     ];
 
-    const OUTFITS = [
-      { id: "auto", label: "🌡️ 自動天氣穿搭", vip: false },
-      { id: "sport", label: "⚾ 運動休閒風", vip: true },
-      { id: "office", label: "💼 上班族正式風", vip: true },
-      { id: "student", label: "🎒 青春學生風", vip: true },
-      { id: "beach", label: "🌴 夏日海灘風", vip: true },
-      { id: "autumn", label: "🍂 秋日微涼風", vip: true },
-      { id: "winter", label: "❄️ 冬日雪地風", vip: true }
+    const SCENE_OPTIONS = [
+      { id: 'home', icon: '🏠', name: '溫馨的家', signLabel: '小屋門牌文字（例如：小美的家）', defaultSign: '小美的家', hasSign: true },
+      { id: 'office', icon: '🏢', name: '公司大樓', signLabel: '自訂公司名稱', defaultSign: '小熊商社', hasSign: true },
+      { id: 'school', icon: '🏫', name: '校園大門', signLabel: '自訂學校名稱', defaultSign: '暖陽國小', hasSign: true },
+      { id: 'hospital', icon: '🏥', name: '綜合醫院', signLabel: '自訂醫院名稱', defaultSign: '森之醫院', hasSign: true },
+      { id: 'mall', icon: '🛒', name: '大型賣場', signLabel: '', defaultSign: '', hasSign: false },
+      { id: 'park', icon: '🌳', name: '陽光公園', signLabel: '', defaultSign: '', hasSign: false }
     ];
 
-    const SCENES = [
-      { id: "home", label: "🏠 溫馨的家", placeholder: "小美的家", hasSign: true },
-      { id: "office", label: "🏢 公司大樓", placeholder: "自訂公司名稱", hasSign: true },
-      { id: "school", label: "🏫 校園大門", placeholder: "自訂學校名稱", hasSign: true },
-      { id: "hospital", label: "🏥 綜合醫院", placeholder: "自訂醫院名稱", hasSign: true },
-      { id: "mall", label: "🛒 大型賣場", placeholder: "", hasSign: false },
-      { id: "park", label: "🌳 陽光公園", placeholder: "", hasSign: false }
-    ];
+    /**
+     * 台灣各縣市經緯度座標
+     */
+    const CITIES = {
+      taipei: { name: '台北市', lat: 25.0330, lon: 121.5654 },
+      newtaipei: { name: '新北市', lat: 25.0120, lon: 121.4654 },
+      taoyuan: { name: '桃園市', lat: 24.9936, lon: 121.3010 },
+      hsinchu: { name: '新竹市', lat: 24.8138, lon: 120.9675 },
+      taichung: { name: '台中市', lat: 24.1477, lon: 120.6736 },
+      tainan: { name: '台南市', lat: 22.9999, lon: 120.2269 },
+      kaohsiung: { name: '高雄市', lat: 22.6273, lon: 120.3014 },
+      yilan: { name: '宜蘭縣', lat: 24.7570, lon: 121.7530 },
+      hualien: { name: '花蓮縣', lat: 23.9872, lon: 121.6015 }
+    };
 
-    const STORAGE_KEY = "bear_weather_diary_v1";
-
+    /**
+     * 應用程式全域狀態
+     */
     const state = {
-      city: "台中市",
-      mode: "bike",
-      selectedHourIndex: 0,
+      cityKey: 'taichung',
+      mode: 'scooter',
+      selectedHourIdx: 0,
       hourly: [],
       daily: [],
-      vipPreview: true,
-      outfit: "auto",
-      scene: "home",
-      signs: { home: "小美的家", office: "", school: "", hospital: "" },
-      busNumber: "307",
-      wish: ""
+      isOfflineFallback: true,
+      lastUpdatedText: '',
+      // 工作室客製化設定（自動存於 localStorage）
+      studio: {
+        vipEnabled: true,
+        outfit: 'auto',
+        scene: 'home',
+        signs: {
+          home: '小美的家',
+          office: '小熊商社',
+          school: '暖陽國小',
+          hospital: '森之醫院'
+        },
+        busNumber: '307',
+        customWish: ''
+      }
     };
 
-    function loadPrefs() {
+    const WEEK_DAYS = ['週日', '週一', '週二', '週三', '週四', '週五', '週六'];
+
+    function loadStudioPrefs() {
       try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
-        if (saved) {
-          state.city = saved.city || "台中市";
-          state.mode = saved.mode || "bike";
-          state.outfit = saved.outfit || "auto";
-          state.scene = saved.scene || "home";
-          state.signs = Object.assign({ home: "小美的家", office: "", school: "", hospital: "" }, saved.signs || {});
-          state.busNumber = saved.busNumber || "307";
-          state.wish = saved.wish || "";
-          state.vipPreview = saved.vipPreview !== undefined ? saved.vipPreview : true;
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          state.studio = {
+            ...state.studio,
+            ...parsed,
+            signs: { ...state.studio.signs, ...(parsed.signs || {}) }
+          };
         }
-      } catch (_) {}
+      } catch (e) {
+        // 忽略 localStorage 讀取異常
+      }
     }
 
-    function savePrefs() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({
-        city: state.city,
-        mode: state.mode,
-        outfit: state.outfit,
-        scene: state.scene,
-        signs: state.signs,
-        busNumber: state.busNumber,
-        wish: state.wish,
-        vipPreview: state.vipPreview
-      }));
+    function saveStudioPrefs() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.studio));
+      } catch (e) {
+        // 忽略 localStorage 寫入異常
+      }
     }
 
-    const WEEKDAYS = ["週日", "週一", "週二", "週三", "週四", "週五", "週六"];
-    function formatFullDateTime(dateObj) {
-      const y = dateObj.getFullYear();
-      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
-      const d = String(dateObj.getDate()).padStart(2, "0");
-      const w = WEEKDAYS[dateObj.getDay()];
-      const h = String(dateObj.getHours()).padStart(2, "0");
-      return `${y}/${m}/${d} ${w} ${h}:00`;
-    }
-    function formatMonthDayWeek(dateObj) {
-      return `${dateObj.getMonth() + 1}/${dateObj.getDate()} ${WEEKDAYS[dateObj.getDay()]}`;
+    /**
+     * 解析 Open-Meteo WMO 天氣代碼（納入降雨機率過濾，避免低降雨機率誤判下雨）
+     */
+    function parseWeatherCode(code, pop = 100) {
+      const isRainCode = (code >= 51 && code <= 67) || (code >= 80 && code <= 82) || code >= 95;
+      // 只有降雨機率 >= 40% 才判定為下雨；低於 40% 即使代碼為陣雨也轉為晴時多雲
+      if (isRainCode && pop < 40) {
+        return { type: 'sunny', label: '晴時多雲' };
+      }
+      if (code === 0) return { type: 'sunny', label: '大晴天' };
+      if (code === 1 || code === 2) return { type: 'sunny', label: '晴時多雲' };
+      if (code === 3) return { type: 'cloudy', label: '多雲時陰' };
+      if (code === 45 || code === 48) return { type: 'foggy', label: '起霧' };
+      if (code >= 51 && code <= 67) return { type: 'rainy', label: '短暫陣雨' };
+      if (code >= 80 && code <= 82) return { type: 'rainy', label: '陣雨' };
+      if (code >= 95) return { type: 'rainy', label: '雷陣雨' };
+      return { type: 'cloudy', label: '多雲' };
     }
 
-    // 降雨機率 < 40% 不誤判下雨
-    function normalizeWeather(rawCode, pop, visibility, pm25) {
-      const isFog = visibility < 1000 || rawCode === 45 || rawCode === 48;
-      let type = "sunny";
-      let desc = "晴朗好天氣";
+    /**
+     * 擬人化「有可愛表情的天氣圖示」SVG 生成器
+     */
+    function getCuteWeatherSVG(type, size = 36) {
+      if (type === 'sunny') {
+        return `
+          <svg width="${size}" height="${size}" viewBox="0 0 64 64" aria-hidden="true">
+            <g stroke="#f6b93b" stroke-width="4" stroke-linecap="round">
+              <line x1="32" y1="6" x2="32" y2="12"/><line x1="32" y1="52" x2="32" y2="58"/>
+              <line x1="6" y1="32" x2="12" y2="32"/><line x1="52" y1="32" x2="58" y2="32"/>
+              <line x1="13" y1="13" x2="18" y2="18"/><line x1="46" y1="46" x2="51" y2="51"/>
+              <line x1="51" y1="13" x2="46" y2="18"/><line x1="18" y1="46" x2="13" y2="51"/>
+            </g>
+            <circle cx="32" cy="32" r="17" fill="#ffd966" stroke="#f0a52b" stroke-width="2.2"/>
+            <path d="M23 30 Q26 26 29 30" fill="none" stroke="#5a3822" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M35 30 Q38 26 41 30" fill="none" stroke="#5a3822" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M28 36 Q32 41 36 36" fill="none" stroke="#5a3822" stroke-width="2.4" stroke-linecap="round"/>
+            <ellipse cx="21" cy="34" rx="3.2" ry="1.8" fill="#f08080" opacity="0.65"/>
+            <ellipse cx="43" cy="34" rx="3.2" ry="1.8" fill="#f08080" opacity="0.65"/>
+          </svg>
+        `;
+      }
+      if (type === 'rainy') {
+        return `
+          <svg width="${size}" height="${size}" viewBox="0 0 64 64" aria-hidden="true">
+            <path d="M16 38 h33 a11 11 0 0 0 1 -22 a14 14 0 0 0 -26 -5 a10 10 0 0 0 -8 27 z" fill="#b4c9d9" stroke="#7d9cb3" stroke-width="2.2" stroke-linejoin="round"/>
+            <line x1="23" y1="22" x2="29" y2="25" stroke="#475b6b" stroke-width="2.2" stroke-linecap="round"/>
+            <line x1="41" y1="22" x2="35" y2="25" stroke="#475b6b" stroke-width="2.2" stroke-linecap="round"/>
+            <circle cx="26" cy="28" r="2" fill="#475b6b"/><circle cx="38" cy="28" r="2" fill="#475b6b"/>
+            <path d="M28 33 Q32 30 36 33" fill="none" stroke="#475b6b" stroke-width="2" stroke-linecap="round"/>
+            <path d="M22 44 Q19 50 22 53 Q25 50 22 44 Z" fill="#5da6e3"/>
+            <path d="M32 46 Q29 52 32 55 Q35 52 32 46 Z" fill="#5da6e3"/>
+            <path d="M42 44 Q39 50 42 53 Q45 50 42 44 Z" fill="#5da6e3"/>
+          </svg>
+        `;
+      }
+      if (type === 'foggy') {
+        return `
+          <svg width="${size}" height="${size}" viewBox="0 0 64 64" aria-hidden="true">
+            <path d="M16 36 h33 a10 10 0 0 0 1 -20 a13 13 0 0 0 -25 -5 a9 9 0 0 0 -9 25 z" fill="#e4ecef" stroke="#aec1c9" stroke-width="2" stroke-linejoin="round"/>
+            <line x1="23" y1="24" x2="29" y2="24" stroke="#5b6d75" stroke-width="2.2" stroke-linecap="round"/>
+            <line x1="35" y1="24" x2="41" y2="24" stroke="#5b6d75" stroke-width="2.2" stroke-linecap="round"/>
+            <circle cx="32" cy="30" r="2" fill="#5b6d75"/>
+            <line x1="14" y1="44" x2="46" y2="44" stroke="#b8cbd4" stroke-width="3.2" stroke-linecap="round"/>
+            <line x1="20" y1="51" x2="52" y2="51" stroke="#c8d8e0" stroke-width="3.2" stroke-linecap="round"/>
+          </svg>
+        `;
+      }
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 64 64" aria-hidden="true">
+          <path d="M15 44 h35 a11 11 0 0 0 1 -22 a14 14 0 0 0 -27 -5 a10 10 0 0 0 -9 27 z" fill="#f3f7fa" stroke="#bacbd6" stroke-width="2.2" stroke-linejoin="round"/>
+          <circle cx="26" cy="30" r="2.2" fill="#526573"/><circle cx="39" cy="30" r="2.2" fill="#526573"/>
+          <line x1="29" y1="36" x2="36" y2="36" stroke="#526573" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+      `;
+    }
 
-      if (pop >= 40 && [51,53,55,61,63,65,66,67,80,81,82,95,96,99].includes(rawCode)) {
-        type = "rain";
-        desc = "短暫陣雨";
-      } else if (isFog) {
-        type = "fog";
-        desc = "起霧能見度低";
-      } else if ([2, 3].includes(rawCode)) {
-        type = "cloudy";
-        desc = "多雲時陰";
-      } else if (rawCode === 1) {
-        type = "cloudy";
-        desc = "晴時多雲";
+    /**
+     * 繪製 6 大生活場景建築＋即時自訂招牌 SVG（全部右移至 x >= 215，避免被左上天氣卡遮擋）
+     */
+    function renderSceneBuilding(sceneId, signs) {
+      const safeText = (str) => String(str || '').replace(/[<>&"']/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&#39;' }[c]));
+
+      if (sceneId === 'office') {
+        const label = safeText(signs.office || '小熊商社');
+        return `
+          <g transform="translate(226, 62)">
+            <rect x="28" y="20" width="152" height="176" rx="8" fill="#dce6ed" stroke="#96abbc" stroke-width="2.5"/>
+            <rect x="132" y="20" width="48" height="176" rx="4" fill="#c7d5e0"/>
+            <!-- 玻璃窗格 -->
+            <rect x="44" y="64" width="24" height="22" rx="3" fill="#b4d9f0"/><rect x="76" y="64" width="24" height="22" rx="3" fill="#b4d9f0"/><rect x="108" y="64" width="24" height="22" rx="3" fill="#b4d9f0"/><rect x="140" y="64" width="24" height="22" rx="3" fill="#9cc4de"/>
+            <rect x="44" y="96" width="24" height="22" rx="3" fill="#b4d9f0"/><rect x="76" y="96" width="24" height="22" rx="3" fill="#b4d9f0"/><rect x="108" y="96" width="24" height="22" rx="3" fill="#b4d9f0"/><rect x="140" y="96" width="24" height="22" rx="3" fill="#9cc4de"/>
+            <rect x="44" y="128" width="24" height="22" rx="3" fill="#b4d9f0"/><rect x="76" y="128" width="24" height="22" rx="3" fill="#b4d9f0"/><rect x="108" y="128" width="24" height="22" rx="3" fill="#b4d9f0"/><rect x="140" y="128" width="24" height="22" rx="3" fill="#9cc4de"/>
+            <!-- 大樓自動門 -->
+            <rect x="74" y="158" width="52" height="38" rx="4" fill="#a2cde6" stroke="#6d8ca3" stroke-width="2"/>
+            <line x1="100" y1="158" x2="100" y2="196" stroke="#6d8ca3" stroke-width="2"/>
+            <!-- 自訂公司招牌 -->
+            <rect x="36" y="28" width="136" height="26" rx="6" fill="#4f6d85" stroke="#fffdf9" stroke-width="2"/>
+            <text x="104" y="46" text-anchor="middle" fill="#fffdf9" font-size="13" font-weight="900">${label}</text>
+          </g>
+        `;
+      }
+
+      if (sceneId === 'school') {
+        const label = safeText(signs.school || '暖陽國小');
+        return `
+          <g transform="translate(220, 86)">
+            <!-- 校舍建築 -->
+            <rect x="40" y="46" width="144" height="114" rx="4" fill="#fdf2e1" stroke="#cfb391" stroke-width="2"/>
+            <rect x="40" y="34" width="144" height="16" rx="4" fill="#d97a57"/>
+            <circle cx="112" cy="64" r="11" fill="#fffdf8" stroke="#b5835a" stroke-width="2"/>
+            <line x1="112" y1="64" x2="112" y2="57" stroke="#6b442a" stroke-width="1.8"/>
+            <line x1="112" y1="64" x2="117" y2="66" stroke="#6b442a" stroke-width="1.8"/>
+            <!-- 教室窗 -->
+            <rect x="52" y="84" width="26" height="24" rx="3" fill="#cde6f7" stroke="#b5946d" stroke-width="1.8"/>
+            <rect x="146" y="84" width="26" height="24" rx="3" fill="#cde6f7" stroke="#b5946d" stroke-width="1.8"/>
+            <!-- 校門柱 -->
+            <rect x="26" y="102" width="20" height="62" rx="3" fill="#e6b08a" stroke="#b07c56" stroke-width="2"/>
+            <rect x="178" y="102" width="20" height="62" rx="3" fill="#e6b08a" stroke="#b07c56" stroke-width="2"/>
+            <!-- 校門匾額 -->
+            <rect x="48" y="106" width="128" height="24" rx="5" fill="#709b6c" stroke="#fffdf8" stroke-width="2"/>
+            <text x="112" y="123" text-anchor="middle" fill="#fffdf8" font-size="13" font-weight="900">${label}</text>
+          </g>
+        `;
+      }
+
+      if (sceneId === 'hospital') {
+        const label = safeText(signs.hospital || '森之醫院');
+        return `
+          <g transform="translate(224, 70)">
+            <rect x="28" y="24" width="156" height="162" rx="8" fill="#f7fbfc" stroke="#b8cdd6" stroke-width="2.5"/>
+            <!-- 紅十字標誌 -->
+            <circle cx="106" cy="48" r="14" fill="#fff" stroke="#e36d6d" stroke-width="2"/>
+            <rect x="102" y="40" width="8" height="16" rx="1.5" fill="#e36d6d"/>
+            <rect x="98" y="44" width="16" height="8" rx="1.5" fill="#e36d6d"/>
+            <!-- 醫院招牌 -->
+            <rect x="38" y="68" width="136" height="24" rx="5" fill="#5da6a6" stroke="#fff" stroke-width="1.8"/>
+            <text x="106" y="85" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="900">${label}</text>
+            <!-- 窗戶與大門 -->
+            <rect x="44" y="102" width="28" height="22" rx="3" fill="#d4ebf5"/><rect x="92" y="102" width="28" height="22" rx="3" fill="#d4ebf5"/><rect x="140" y="102" width="28" height="22" rx="3" fill="#d4ebf5"/>
+            <rect x="76" y="142" width="60" height="44" rx="6" fill="#cfe6ed" stroke="#85abb8" stroke-width="2"/>
+            <line x1="106" y1="142" x2="106" y2="186" stroke="#85abb8" stroke-width="2"/>
+          </g>
+        `;
+      }
+
+      if (sceneId === 'mall') {
+        return `
+          <g transform="translate(216, 92)">
+            <!-- 大型賣場建築 -->
+            <rect x="20" y="44" width="184" height="116" rx="8" fill="#fff4e6" stroke="#d9b991" stroke-width="2.5"/>
+            <!-- 遮陽條紋屋簷 -->
+            <path d="M12 46 L212 46 L204 66 L20 66 Z" fill="#e87a64" stroke="#b85440" stroke-width="2"/>
+            <path d="M44 46 L48 66 L76 66 L72 46 Z" fill="#fffdf8"/>
+            <path d="M100 46 L104 66 L132 66 L128 46 Z" fill="#fffdf8"/>
+            <path d="M156 46 L160 66 L188 66 L184 46 Z" fill="#fffdf8"/>
+            <!-- 賣場看板 -->
+            <rect x="52" y="16" width="120" height="26" rx="7" fill="#f4a24a" stroke="#fff" stroke-width="2"/>
+            <text x="112" y="34" text-anchor="middle" fill="#fff" font-size="13" font-weight="900">幸福大賣場</text>
+            <!-- 玻璃大門 -->
+            <rect x="68" y="96" width="88" height="64" rx="6" fill="#d3ebf7" stroke="#99bccc" stroke-width="2"/>
+            <!-- 小推車 -->
+            <g transform="translate(26, 126)">
+              <rect x="4" y="8" width="24" height="16" rx="3" fill="none" stroke="#85929e" stroke-width="2.2"/>
+              <path d="M0 4 L4 8" stroke="#e87a64" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="8" cy="28" r="3" fill="#5d6d7e"/>
+              <circle cx="24" cy="28" r="3" fill="#5d6d7e"/>
+            </g>
+          </g>
+        `;
+      }
+
+      if (sceneId === 'park') {
+        return `
+          <g transform="translate(216, 92)">
+            <!-- 公園大樹群 -->
+            <rect x="62" y="92" width="14" height="64" rx="4" fill="#9c6b43"/>
+            <circle cx="69" cy="70" r="40" fill="#8dbb5e"/>
+            <circle cx="48" cy="84" r="24" fill="#a2cc72"/>
+            <circle cx="94" cy="82" r="26" fill="#7aa64d"/>
+            <!-- 公園長椅 -->
+            <rect x="112" y="124" width="76" height="10" rx="3" fill="#c68955" stroke="#8f5d32" stroke-width="1.8"/>
+            <rect x="112" y="138" width="76" height="8" rx="2" fill="#b37846" stroke="#8f5d32" stroke-width="1.5"/>
+            <rect x="120" y="146" width="6" height="14" fill="#6b513d"/>
+            <rect x="174" y="146" width="6" height="14" fill="#6b513d"/>
+            <!-- 小路燈 -->
+            <rect x="200" y="64" width="5" height="94" fill="#6b7780"/>
+            <circle cx="202.5" cy="58" r="10" fill="#fff3b0" stroke="#6b7780" stroke-width="2"/>
+          </g>
+        `;
+      }
+
+      // 預設：溫馨的家（紅瓦小屋＋可自訂門牌）
+      const homeLabel = safeText(signs.home || '');
+      return `
+        <g id="cottage" transform="translate(218, 92)">
+          <!-- 房屋牆面 -->
+          <rect x="26" y="68" width="166" height="92" rx="6" fill="#fdf1df" stroke="#d5b695" stroke-width="2"/>
+          <!-- 右側陰影面 -->
+          <rect x="134" y="68" width="58" height="92" rx="4" fill="#f3e0c6"/>
+          <!-- 屋頂紅瓦 -->
+          <path d="M10 74 L76 16 L186 24 L208 76 Z" fill="#df7a57" stroke="#b95838" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M38 56 L192 60" stroke="#c86240" stroke-width="2" opacity="0.6"/>
+          <path d="M56 39 L186 42" stroke="#c86240" stroke-width="2" opacity="0.6"/>
+          <path d="M98 18 L86 74 M126 20 L118 75 M154 22 L152 75 M178 24 L184 75" stroke="#c86240" stroke-width="2" opacity="0.5"/>
+          <path d="M6 76 L76 14 L188 22 L212 78" fill="none" stroke="#9b5636" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- 左側窗戶 -->
+          <rect x="44" y="88" width="38" height="40" rx="5" fill="#d9eef9" stroke="#c28e64" stroke-width="3"/>
+          <line x1="63" y1="88" x2="63" y2="128" stroke="#c28e64" stroke-width="2.5"/>
+          <line x1="44" y1="108" x2="82" y2="108" stroke="#c28e64" stroke-width="2.5"/>
+          <!-- 窗台花箱 -->
+          <rect x="38" y="124" width="50" height="14" rx="4" fill="#c28759" stroke="#8f5c36" stroke-width="1.5"/>
+          <circle cx="48" cy="122" r="5" fill="#fffdf7"/><circle cx="48" cy="122" r="2" fill="#f3b23b"/>
+          <circle cx="62" cy="121" r="5.5" fill="#fffdf7"/><circle cx="62" cy="121" r="2" fill="#f3b23b"/>
+          <circle cx="76" cy="122" r="5" fill="#fffdf7"/><circle cx="76" cy="122" r="2" fill="#f3b23b"/>
+          <!-- 木門 -->
+          <rect x="108" y="84" width="44" height="76" rx="8" fill="#c68652" stroke="#8e5730" stroke-width="2.5"/>
+          <rect x="115" y="92" width="30" height="28" rx="4" fill="#d8a272" stroke="#9f683f" stroke-width="1.5"/>
+          <circle cx="142" cy="127" r="3" fill="#ffe194"/>
+          ${homeLabel ? `
+            <!-- 自訂門牌 -->
+            <rect x="96" y="66" width="68" height="16" rx="4" fill="#fffdf8" stroke="#b37c52" stroke-width="1.5"/>
+            <text x="130" y="77.5" text-anchor="middle" fill="#61402a" font-size="9.5" font-weight="900">${homeLabel}</text>
+          ` : ''}
+        </g>
+      `;
+    }
+
+    /**
+     * 繪製台灣小黑熊 SVG（支援 7 種穿搭風格 + 雨衣/雨傘 + 口罩）
+     */
+    function renderBearSVG({ tier, isRaining, isBadAir, mode, outfit = 'auto' }) {
+      const wearRaincoat = isRaining && mode === 'scooter';
+      const holdUmbrella = isRaining && (mode === 'transit' || mode === 'event');
+      const useCustomOutfit = outfit && outfit !== 'auto';
+      const wearBeanieScarf = (useCustomOutfit ? outfit === 'winter' : tier === 'freezing') && !wearRaincoat;
+
+      let outfitSVG = '';
+      let hatSVG = '';
+
+      if (wearRaincoat) {
+        // 黃色兩件式雨衣
+        outfitSVG = `
+          <rect x="26" y="72" width="56" height="44" rx="16" fill="#ffd447" stroke="#d49b1e" stroke-width="2.5"/>
+          <path d="M54 72 L54 116" stroke="#d49b1e" stroke-width="2"/>
+          <circle cx="48" cy="84" r="2" fill="#b88114"/>
+          <circle cx="48" cy="96" r="2" fill="#b88114"/>
+          <rect x="33" y="109" width="16" height="17" rx="6" fill="#f7c52e" stroke="#d49b1e" stroke-width="2"/>
+          <rect x="59" y="109" width="16" height="17" rx="6" fill="#f7c52e" stroke="#d49b1e" stroke-width="2"/>
+          <path d="M22 44 C22 15 86 15 86 44" fill="none" stroke="#ffd447" stroke-width="8" stroke-linecap="round"/>
+        `;
+      } else if (outfit === 'sport') {
+        // ⚾ 運動休閒風：棒球帽＋T恤＋運動褲＋球鞋＋後背包
+        hatSVG = `
+          <path d="M25 32 C25 12 83 12 83 32 Z" fill="#4f86c6" stroke="#305a8c" stroke-width="2"/>
+          <ellipse cx="66" cy="31" rx="22" ry="5.5" fill="#3a6ea8" stroke="#305a8c" stroke-width="1.8"/>
+        `;
+        outfitSVG = `
+          <!-- 後背包肩帶 -->
+          <rect x="21" y="72" width="12" height="32" rx="5" fill="#e87a64" stroke="#b54f3c" stroke-width="1.8"/>
+          <rect x="75" y="72" width="12" height="32" rx="5" fill="#e87a64" stroke="#b54f3c" stroke-width="1.8"/>
+          <!-- T恤 -->
+          <rect x="28" y="71" width="52" height="34" rx="12" fill="#ffffff" stroke="#cfd8dc" stroke-width="2.2"/>
+          <rect x="38" y="81" width="32" height="8" rx="3" fill="#4f86c6"/>
+          <!-- 運動褲＋球鞋 -->
+          <rect x="32" y="103" width="17" height="19" rx="5" fill="#455a64" stroke="#263238" stroke-width="1.8"/>
+          <rect x="59" y="103" width="17" height="19" rx="5" fill="#455a64" stroke="#263238" stroke-width="1.8"/>
+          <ellipse cx="40" cy="124" rx="10" ry="5" fill="#e87a64"/>
+          <ellipse cx="68" cy="124" rx="10" ry="5" fill="#e87a64"/>
+        `;
+      } else if (outfit === 'office') {
+        // 💼 上班族正式風：襯衫西裝外套＋公事包＋皮鞋
+        outfitSVG = `
+          <rect x="27" y="71" width="54" height="38" rx="12" fill="#3d4f63" stroke="#253342" stroke-width="2.2"/>
+          <path d="M44 71 L54 92 L64 71 Z" fill="#ffffff"/>
+          <polygon points="54,75 51,90 54,96 57,90" fill="#c94a3a"/>
+          <rect x="33" y="107" width="16" height="17" rx="5" fill="#2f3b47"/>
+          <rect x="59" y="107" width="16" height="17" rx="5" fill="#2f3b47"/>
+          <ellipse cx="41" cy="125" rx="9" ry="4.5" fill="#3b261d"/>
+          <ellipse cx="67" cy="125" rx="9" ry="4.5" fill="#3b261d"/>
+          <!-- 公事包 -->
+          <rect x="82" y="96" width="24" height="18" rx="4" fill="#8b5a2b" stroke="#5c3a1a" stroke-width="1.8"/>
+          <path d="M90 96 L90 91 L98 91 L98 96" fill="none" stroke="#5c3a1a" stroke-width="2"/>
+        `;
+      } else if (outfit === 'student') {
+        // 🎒 青春學生風：學院制服＋書包＋學生鞋
+        outfitSVG = `
+          <rect x="28" y="71" width="52" height="36" rx="12" fill="#fdfdf8" stroke="#c8d1d6" stroke-width="2"/>
+          <!-- 學院藍領結與滾邊 -->
+          <path d="M36 72 L54 88 L72 72" fill="none" stroke="#365c8a" stroke-width="4" stroke-linejoin="round"/>
+          <polygon points="54,82 48,88 54,94 60,88" fill="#d9534f"/>
+          <!-- 制服褲/裙 -->
+          <rect x="32" y="104" width="44" height="16" rx="5" fill="#365c8a" stroke="#223c5c" stroke-width="1.8"/>
+          <ellipse cx="41" cy="124" rx="9" ry="4.5" fill="#3a2920"/>
+          <ellipse cx="67" cy="124" rx="9" ry="4.5" fill="#3a2920"/>
+          <!-- 書包 -->
+          <rect x="80" y="90" width="20" height="22" rx="4" fill="#d96b43" stroke="#994223" stroke-width="1.8"/>
+        `;
+      } else if (outfit === 'beach') {
+        // 🌴 夏日海灘風：遮陽草帽＋清涼花襯衫短褲＋夾腳拖
+        hatSVG = `
+          <ellipse cx="54" cy="28" rx="38" ry="8" fill="#f3d085" stroke="#c99e4b" stroke-width="2"/>
+          <path d="M32 27 C32 10 76 10 76 27 Z" fill="#f7dc9b" stroke="#c99e4b" stroke-width="2"/>
+          <path d="M33 24 Q54 28 75 24" fill="none" stroke="#e87a64" stroke-width="4"/>
+        `;
+        outfitSVG = `
+          <rect x="28" y="72" width="52" height="32" rx="12" fill="#4ecdc4" stroke="#2e9992" stroke-width="2"/>
+          <circle cx="40" cy="84" r="3.5" fill="#fff3b0"/><circle cx="64" cy="90" r="4" fill="#ff9f89"/>
+          <rect x="32" y="102" width="44" height="14" rx="5" fill="#ffd166" stroke="#c99a2e" stroke-width="1.8"/>
+          <rect x="35" y="114" width="13" height="11" rx="4" fill="#3b312c"/>
+          <rect x="60" y="114" width="13" height="11" rx="4" fill="#3b312c"/>
+          <ellipse cx="41" cy="126" rx="9" ry="3.2" fill="#ff7f6e"/>
+          <ellipse cx="67" cy="126" rx="9" ry="3.2" fill="#ff7f6e"/>
+        `;
+      } else if (outfit === 'autumn') {
+        // 🍂 秋日微涼風：卡其薄風衣＋長褲＋帥氣馬靴
+        outfitSVG = `
+          <path d="M26 71 L82 71 L88 112 L20 112 Z" fill="#d4b483" stroke="#9c7e52" stroke-width="2.2" stroke-linejoin="round"/>
+          <rect x="27" y="92" width="54" height="6" rx="3" fill="#b39260"/>
+          <line x1="54" y1="71" x2="54" y2="112" stroke="#9c7e52" stroke-width="2"/>
+          <rect x="33" y="110" width="16" height="12" rx="4" fill="#4f433b"/>
+          <rect x="59" y="110" width="16" height="12" rx="4" fill="#4f433b"/>
+          <rect x="32" y="117" width="18" height="10" rx="4" fill="#6b3e26"/>
+          <rect x="58" y="117" width="18" height="10" rx="4" fill="#6b3e26"/>
+        `;
+      } else if (outfit === 'winter' || tier === 'freezing') {
+        // ❄️ 冬日雪地風（或自動 15°C 以下）
+        outfitSVG = `
+          <rect x="24" y="69" width="60" height="44" rx="16" fill="#8e5245" stroke="#5e3229" stroke-width="2.6"/>
+          <circle cx="54" cy="84" r="2.2" fill="#f3d5a5"/>
+          <circle cx="54" cy="96" r="2.2" fill="#f3d5a5"/>
+          <rect x="33" y="110" width="16" height="12" rx="5" fill="#4a403a" stroke="#332b26" stroke-width="2"/>
+          <rect x="59" y="110" width="16" height="12" rx="5" fill="#4a403a" stroke="#332b26" stroke-width="2"/>
+          <!-- 蓬蓬雪靴 -->
+          <rect x="31" y="118" width="20" height="10" rx="5" fill="#f7e8d8" stroke="#c9b29a" stroke-width="1.6"/>
+          <rect x="57" y="118" width="20" height="10" rx="5" fill="#f7e8d8" stroke="#c9b29a" stroke-width="1.6"/>
+        `;
+      } else if (tier === 'hot') {
+        outfitSVG = `
+          <rect x="29" y="72" width="50" height="32" rx="12" fill="#7bc4c4" stroke="#4f8f8f" stroke-width="2.2"/>
+          <path d="M29 76 L18 86 L24 94 L32 85" fill="#7bc4c4" stroke="#4f8f8f" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M79 76 L90 86 L84 94 L76 85" fill="#7bc4c4" stroke="#4f8f8f" stroke-width="2" stroke-linejoin="round"/>
+          <rect x="32" y="101" width="44" height="15" rx="6" fill="#5e7894" stroke="#3f546b" stroke-width="2"/>
+          <rect x="34" y="114" width="14" height="12" rx="5" fill="#3a302b"/>
+          <rect x="60" y="114" width="14" height="12" rx="5" fill="#3a302b"/>
+        `;
+      } else if (tier === 'cool') {
+        outfitSVG = `
+          <rect x="28" y="71" width="52" height="38" rx="13" fill="#a8d1d4" stroke="#6f9ea3" stroke-width="2.2"/>
+          <rect x="44" y="71" width="20" height="38" fill="#fffdf8"/>
+          <line x1="54" y1="71" x2="54" y2="109" stroke="#e2d7c5" stroke-width="1.5"/>
+          <path d="M40 73 L45 86 L36 86 Z" fill="#89bcc0"/>
+          <path d="M68 73 L63 86 L72 86 Z" fill="#89bcc0"/>
+          <rect x="33" y="106" width="16" height="20" rx="6" fill="#6b5c52" stroke="#4a3f38" stroke-width="2"/>
+          <rect x="59" y="106" width="16" height="20" rx="6" fill="#6b5c52" stroke="#4a3f38" stroke-width="2"/>
+        `;
       } else {
-        type = "sunny";
-        desc = "大晴天";
+        outfitSVG = `
+          <rect x="26" y="70" width="56" height="40" rx="15" fill="#d97c60" stroke="#9e5039" stroke-width="2.4"/>
+          <line x1="28" y1="84" x2="80" y2="84" stroke="#bd644a" stroke-width="2"/>
+          <line x1="28" y1="98" x2="80" y2="98" stroke="#bd644a" stroke-width="2"/>
+          <line x1="54" y1="70" x2="54" y2="110" stroke="#9e5039" stroke-width="2"/>
+          <rect x="33" y="108" width="16" height="19" rx="6" fill="#4f5661" stroke="#363b42" stroke-width="2"/>
+          <rect x="59" y="108" width="16" height="19" rx="6" fill="#4f5661" stroke="#363b42" stroke-width="2"/>
+        `;
       }
-      return { type, desc, isRain: type === "rain", isFog, isBadAir: pm25 > 35 };
+
+      const maskSVG = isBadAir ? `
+        <path d="M36 53 Q54 49 72 53 L70 67 Q54 71 38 67 Z" fill="#ffffff" stroke="#d0d8de" stroke-width="1.8"/>
+        <line x1="25" y1="52" x2="37" y2="55" stroke="#d0d8de" stroke-width="1.6"/>
+        <line x1="83" y1="52" x2="71" y2="55" stroke="#d0d8de" stroke-width="1.6"/>
+      ` : '';
+
+      const winterGearSVG = wearBeanieScarf ? `
+        <path d="M24 34 C24 10 84 10 84 34 Z" fill="#df6b57" stroke="#a64333" stroke-width="2.2"/>
+        <rect x="21" y="29" width="66" height="11" rx="5.5" fill="#f7e2cc" stroke="#d1b294" stroke-width="1.8"/>
+        <circle cx="54" cy="11" r="7" fill="#fffdf8" stroke="#d1b294" stroke-width="1.8"/>
+        <rect x="30" y="65" width="48" height="13" rx="6.5" fill="#e8a547" stroke="#b57a29" stroke-width="2"/>
+        <path d="M62 76 L72 76 L76 98 L65 98 Z" fill="#e8a547" stroke="#b57a29" stroke-width="2" stroke-linejoin="round"/>
+      ` : '';
+
+      const umbrellaSVG = holdUmbrella ? `
+        <g transform="translate(-8, -32)">
+          <line x1="26" y1="42" x2="26" y2="112" stroke="#7d583c" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M-12 46 C-12 10 64 10 64 46 Z" fill="#63a8e5" stroke="#3c79b0" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M6 46 C6 20 26 16 26 46" fill="none" stroke="#9acbf5" stroke-width="2"/>
+          <path d="M46 46 C46 20 26 16 26 46" fill="none" stroke="#9acbf5" stroke-width="2"/>
+        </g>
+      ` : '';
+
+      return `
+        <ellipse cx="54" cy="127" rx="34" ry="8" fill="#8b6b4c" opacity="0.2"/>
+        <ellipse cx="20" cy="82" rx="10" ry="16" transform="rotate(-38 20 82)" fill="#3b312c"/>
+        <ellipse cx="88" cy="88" rx="9" ry="15" transform="rotate(25 88 88)" fill="#3b312c"/>
+        ${outfitSVG}
+        <circle cx="28" cy="26" r="11" fill="#3b312c"/>
+        <circle cx="28" cy="26" r="5.5" fill="#d9a594"/>
+        <circle cx="80" cy="26" r="11" fill="#3b312c"/>
+        <circle cx="80" cy="26" r="5.5" fill="#d9a594"/>
+        <ellipse cx="54" cy="46" rx="32" ry="27" fill="#3b312c"/>
+        <ellipse cx="54" cy="54" rx="14" ry="10.5" fill="#f7e5cf"/>
+        <ellipse cx="54" cy="49.5" rx="4.2" ry="3" fill="#2b211c"/>
+        <path d="M49 55 Q54 61 59 55" stroke="#2b211c" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        <path d="M36 44 Q40 40 44 44" stroke="#f7e5cf" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <path d="M64 44 Q68 40 72 44" stroke="#f7e5cf" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <ellipse cx="33" cy="52" rx="4.5" ry="2.6" fill="#e87d7d" opacity="0.65"/>
+        <ellipse cx="75" cy="52" rx="4.5" ry="2.6" fill="#e87d7d" opacity="0.65"/>
+        ${(!wearRaincoat && !wearBeanieScarf && outfit === 'auto') ? `<path d="M46 73 L54 83 L62 73" fill="none" stroke="#fffdf9" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
+        ${hatSVG}
+        ${maskSVG}
+        ${winterGearSVG}
+        ${umbrellaSVG}
+      `;
     }
 
-    function getCuteWeatherSVG(type, size = 34) {
-      if (type === "rain") {
-        return `<svg width="${size}" height="${size}" viewBox="0 0 48 48">
-          <path d="M13 30h23a7 7 0 0 0 .6-14A10 10 0 0 0 17.5 13 8 8 0 0 0 13 30Z" fill="#90a4ae" stroke="#546e7a" stroke-width="2"/>
-          <circle cx="20" cy="22" r="1.8" fill="#37474f"/><circle cx="30" cy="22" r="1.8" fill="#37474f"/>
-          <path d="M22 26q3-2 6 0" stroke="#37474f" stroke-width="2" fill="none" stroke-linecap="round"/>
-          <path d="M17 34l-2 6M25 34l-2 6M33 34l-2 6" stroke="#4fc3f7" stroke-width="2.5" stroke-linecap="round"/>
-        </svg>`;
+    /**
+     * 繪製動態場景道具（依目的與交通選單切換，含自訂公車號碼）
+     */
+    function renderSceneProp(mode, isFoggy, busNumber = '307') {
+      const beam = isFoggy ? `<polygon points="0,0 135,-36 135,38" fill="url(#headlightBeam)"/>` : '';
+      const safeBus = String(busNumber || '307').replace(/[<>&"']/g, '').slice(0, 5);
+      if (mode === 'scooter') {
+        return `
+          <g transform="translate(390, 196)">
+            ${isFoggy ? `<g transform="translate(18, 22) scale(-1, 1)">${beam}</g>` : ''}
+            <ellipse cx="38" cy="70" rx="34" ry="7" fill="#7d6045" opacity="0.22"/>
+            <!-- 輪胎 -->
+            <circle cx="19" cy="60" r="11" fill="#464d54" stroke="#2d3236" stroke-width="2"/>
+            <circle cx="19" cy="60" r="4.5" fill="#d3d8de"/>
+            <circle cx="62" cy="60" r="11" fill="#464d54" stroke="#2d3236" stroke-width="2"/>
+            <circle cx="62" cy="60" r="4.5" fill="#d3d8de"/>
+            <!-- 車身 -->
+            <path d="M16 56 L22 30 L32 28 L38 48 L56 48 L66 36 L74 44 L68 58 Z" fill="#82b8cc" stroke="#538294" stroke-width="2" stroke-linejoin="round"/>
+            <!-- 座墊 -->
+            <rect x="44" y="34" width="24" height="9" rx="4.5" fill="#b37c52" stroke="#7d5232" stroke-width="1.8"/>
+            <!-- 車頭燈 -->
+            <circle cx="19" cy="24" r="5.5" fill="${isFoggy ? '#fff176' : '#fef8d4'}" stroke="#538294" stroke-width="2"/>
+            <!-- 後視鏡 -->
+            <line x1="27" y1="22" x2="32" y2="12" stroke="#538294" stroke-width="2"/>
+            <circle cx="33" cy="11" r="4" fill="#d9eef9" stroke="#538294" stroke-width="1.5"/>
+          </g>
+        `;
       }
-      if (type === "fog") {
-        return `<svg width="${size}" height="${size}" viewBox="0 0 48 48">
-          <path d="M12 27h24a6.5 6.5 0 0 0 .5-13A9.5 9.5 0 0 0 18 12a7.5 7.5 0 0 0-6 15Z" fill="#eceff1" stroke="#90a4ae" stroke-width="2"/>
-          <path d="M19 20q2-2 4 0M26 20q2-2 4 0" stroke="#546e7a" stroke-width="1.8" fill="none"/>
-          <path d="M10 34h28M14 39h20" stroke="#b0bec5" stroke-width="2.5" stroke-linecap="round"/>
-        </svg>`;
+      if (mode === 'car') {
+        return `
+          <g transform="translate(376, 206)">
+            ${isFoggy ? `<g transform="translate(8, 36) scale(-1, 1)">${beam}</g>` : ''}
+            <ellipse cx="52" cy="60" rx="48" ry="8" fill="#7d6045" opacity="0.22"/>
+            <!-- 迷你小汽車車身 -->
+            <path d="M14 34 Q18 10 46 10 L72 10 Q90 10 96 34 L104 38 L104 54 L6 54 L6 38 Z" fill="#e8927c" stroke="#b05f4c" stroke-width="2.2" stroke-linejoin="round"/>
+            <!-- 車窗 -->
+            <path d="M24 32 Q28 16 46 16 L54 16 L54 32 Z" fill="#d8eef9" stroke="#b05f4c" stroke-width="1.8"/>
+            <path d="M60 16 L70 16 Q82 16 86 32 L60 32 Z" fill="#d8eef9" stroke="#b05f4c" stroke-width="1.8"/>
+            <!-- 大燈與霧燈 -->
+            <circle cx="9" cy="40" r="5.5" fill="${isFoggy ? '#fff176' : '#fff8d1'}" stroke="#b05f4c" stroke-width="1.8"/>
+            <circle cx="14" cy="49" r="3" fill="${isFoggy ? '#ffe066' : '#f2d9b8'}"/>
+            <!-- 輪胎 -->
+            <circle cx="28" cy="54" r="10.5" fill="#464d54" stroke="#2d3236" stroke-width="2"/>
+            <circle cx="28" cy="54" r="4" fill="#d3d8de"/>
+            <circle cx="80" cy="54" r="10.5" fill="#464d54" stroke="#2d3236" stroke-width="2"/>
+            <circle cx="80" cy="54" r="4" fill="#d3d8de"/>
+          </g>
+        `;
       }
-      if (type === "cloudy") {
-        return `<svg width="${size}" height="${size}" viewBox="0 0 48 48">
-          <path d="M12 34h25a7 7 0 0 0 .5-14A10 10 0 0 0 18 17a7.5 7.5 0 0 0-6 17Z" fill="#ffffff" stroke="#b8c4cf" stroke-width="2.2"/>
-          <circle cx="20" cy="26" r="1.8" fill="#4a3525"/><circle cx="30" cy="26" r="1.8" fill="#4a3525"/>
-          <line x1="22" y1="30" x2="28" y2="30" stroke="#4a3525" stroke-width="2" stroke-linecap="round"/>
-        </svg>`;
+      if (mode === 'transit') {
+        return `
+          <g transform="translate(412, 168)">
+            <ellipse cx="22" cy="96" rx="22" ry="6" fill="#7d6045" opacity="0.2"/>
+            <!-- 復古公車站牌桿 -->
+            <rect x="19" y="26" width="6" height="70" fill="#8b6b53"/>
+            <rect x="8" y="88" width="28" height="10" rx="4" fill="#a88b73" stroke="#6e5643" stroke-width="1.5"/>
+            <!-- 圓形站牌 -->
+            <circle cx="22" cy="22" r="20" fill="#fffdf8" stroke="#6d9c7d" stroke-width="3.5"/>
+            <rect x="11" y="10" width="22" height="12" rx="3" fill="#6d9c7d"/>
+            <circle cx="16" cy="24.5" r="1.8" fill="#4d3424"/>
+            <circle cx="28" cy="24.5" r="1.8" fill="#4d3424"/>
+            <rect x="14" y="13" width="16" height="5" rx="1.2" fill="#d8f0e2"/>
+            <!-- 自訂公車號碼 -->
+            <text x="22" y="36" text-anchor="middle" fill="#4d3424" font-size="9.5" font-weight="900">${safeBus}</text>
+          </g>
+        `;
       }
-      return `<svg width="${size}" height="${size}" viewBox="0 0 48 48">
-        <circle cx="24" cy="24" r="12" fill="#ffd15c" stroke="#f39c12" stroke-width="2"/>
-        <path d="M24 4v5M24 39v5M4 24h5M39 24h5M10 10l3.5 3.5M34.5 34.5L38 38M38 10l-3.5 3.5M13.5 34.5L10 38" stroke="#f5a623" stroke-width="2.4" stroke-linecap="round"/>
-        <path d="M17 23q2.5-3 5 0M26 23q2.5-3 5 0" stroke="#4a3525" stroke-width="2" fill="none" stroke-linecap="round"/>
-        <circle cx="16" cy="27" r="2.2" fill="#ff8a80" opacity="0.65"/><circle cx="32" cy="27" r="2.2" fill="#ff8a80" opacity="0.65"/>
-        <path d="M20 29q4 4 8 0" stroke="#4a3525" stroke-width="2" fill="none" stroke-linecap="round"/>
-      </svg>`;
+      // 辦戶外活動：條紋市集小帳篷＋彩色三角旗
+      return `
+        <g transform="translate(364, 168)">
+          <!-- 彩色三角旗 -->
+          <g class="breeze-anim">
+            <path d="M-24 14 Q28 -4 88 12" fill="none" stroke="#8b6b53" stroke-width="1.8"/>
+            <polygon points="-14,12 -2,9 -6,22" fill="#f28c7b"/>
+            <polygon points="8,7 22,5 16,18" fill="#f7c954"/>
+            <polygon points="34,4 48,4 42,17" fill="#7bc4a4"/>
+            <polygon points="60,6 74,9 66,21" fill="#79b4e3"/>
+          </g>
+          <!-- 小帳篷 -->
+          <ellipse cx="64" cy="96" rx="54" ry="8" fill="#7d6045" opacity="0.22"/>
+          <rect x="20" y="54" width="6" height="42" fill="#a67c52"/>
+          <rect x="102" y="54" width="6" height="42" fill="#a67c52"/>
+          <path d="M8 58 L64 20 L120 58 Z" fill="#fffdf6" stroke="#c99567" stroke-width="2" stroke-linejoin="round"/>
+          <!-- 條紋 -->
+          <path d="M64 20 L40 58 L64 58 Z" fill="#e87a64"/>
+          <path d="M64 20 L88 58 L108 58 Z" fill="#e87a64"/>
+          <!-- 帳篷內小木桌 -->
+          <rect x="44" y="76" width="40" height="6" rx="2" fill="#c28e64"/>
+          <rect x="49" y="82" width="4" height="14" fill="#9c6b43"/>
+          <rect x="75" y="82" width="4" height="14" fill="#9c6b43"/>
+        </g>
+      `;
     }
 
-    function buildFallbackData(cityName) {
+    /**
+     * 更新雨滴特效層
+     */
+    function updateRainLayer(isRaining) {
+      const layer = document.getElementById('rainLayer');
+      if (!isRaining) {
+        layer.classList.add('hidden');
+        layer.innerHTML = '';
+        return;
+      }
+      layer.classList.remove('hidden');
+      let drops = '';
+      for (let i = 0; i < 28; i++) {
+        const left = (Math.random() * 100).toFixed(1);
+        const dur = (0.85 + Math.random() * 0.55).toFixed(2);
+        const delay = (Math.random() * 1.2).toFixed(2);
+        drops += `<span class="rain-drop" style="left:${left}%; animation-duration:${dur}s; animation-delay:-${delay}s;"></span>`;
+      }
+      layer.innerHTML = drops;
+    }
+
+    /**
+     * 計算穿搭階層與小黑熊貼心叮嚀
+     */
+    function evaluateGuidance(hourObj) {
+      const mode = state.mode;
+      const wInfo = parseWeatherCode(hourObj.code, hourObj.pop);
+      // 嚴格遵守：只有降雨機率 >= 40% 才判定為下雨天
+      const isRaining = hourObj.pop >= 40;
+      const isBadAir = hourObj.pm25 > 35;
+      const isFoggy = hourObj.visibility < 1000 || wInfo.type === 'foggy';
+
+      // 騎車時自動以體感溫度減 2°C 計算
+      const effectiveTemp = mode === 'scooter' ? hourObj.apparent - 2 : hourObj.apparent;
+
+      let tier = 'cool';
+      let clothesText = '穿薄外套＋長褲';
+      let clothesShort = '薄外套';
+      if (effectiveTemp >= 26) {
+        tier = 'hot';
+        clothesText = '穿短袖＋短褲';
+        clothesShort = '短袖短褲';
+      } else if (effectiveTemp >= 20) {
+        tier = 'cool';
+        clothesText = '穿薄外套＋長褲';
+        clothesShort = '薄外套';
+      } else if (effectiveTemp >= 15) {
+        tier = 'cold';
+        clothesText = '穿厚一點的外套＋長褲';
+        clothesShort = '厚外套';
+      } else {
+        tier = 'freezing';
+        clothesText = '穿非常厚大衣＋頭戴毛帽＋圍圍巾';
+        clothesShort = '大衣毛帽圍巾';
+      }
+
+      // 戶外活動燈號判定
+      let eventStatus = null;
+      if (mode === 'event') {
+        if (hourObj.pop >= 70 || hourObj.code >= 95) {
+          eventStatus = { label: '🔴 建議改期', bg: '#fde2e1', color: '#b43a33', tip: '降雨或雷雨機率較高，建議先改期或移至室內。' };
+        } else if (isRaining || isFoggy) {
+          eventStatus = { label: '🟡 啟動雨備', bg: '#fff1cc', color: '#9c6c14', tip: '有陣雨或起霧可能，建議提前搭好帳篷與雨備方案。' };
+        } else {
+          eventStatus = { label: '🟢 照常舉辦', bg: '#dcf4e3', color: '#2b7a4b', tip: '天氣非常適合舉辦戶外市集與活動喔！' };
+        }
+      }
+
+      let bubble = '出門天氣不錯，記得帶上水壺喔！';
+      if (isFoggy && (mode === 'scooter' || mode === 'car')) bubble = '起霧能見度低，記得開大燈與霧燈！';
+      else if (isRaining && mode === 'scooter') bubble = '下雨了，穿好雨衣騎車慢一點喔！';
+      else if (isRaining) bubble = '外面在下雨，出門記得撐傘喔！';
+      else if (isBadAir) bubble = '空氣有點差，記得戴好口罩防護！';
+      else if (effectiveTemp < 15) bubble = '今天好冷，大衣毛帽圍巾都戴好喔！';
+      else if (effectiveTemp >= 26) bubble = '天氣暖呼呼，記得多補充水分！';
+
+      const adviceParts = [`建議${clothesText}`];
+      if (isRaining && mode === 'scooter') adviceParts.push('降雨機率較高，騎車請穿兩件式雨衣並小心路滑');
+      else if (isRaining) adviceParts.push('有降雨機率，出門別忘了攜帶雨傘');
+      if (isBadAir) adviceParts.push(`PM2.5 偏高（${hourObj.pm25}），建議戴口罩注意過敏防護`);
+      if (isFoggy && (mode === 'scooter' || mode === 'car')) adviceParts.push('目前起霧能見度低，請開啟大燈與霧燈慢行');
+      if (eventStatus) adviceParts.push(eventStatus.tip);
+
+      return {
+        wInfo, isRaining, isBadAir, isFoggy, effectiveTemp,
+        tier, clothesText, clothesShort, eventStatus,
+        bubble,
+        advice: adviceParts.join('，') + '。'
+      };
+    }
+
+    /**
+     * 離線備援資料（預設大晴天、降雨機率 5%）
+     */
+    function buildFallbackData() {
       const now = new Date();
       now.setMinutes(0, 0, 0);
       const hourly = [];
       for (let i = 0; i < 72; i++) {
-        const d = new Date(now.getTime() + i * 3600000);
-        const h = d.getHours();
-        const baseTemp = cityName === "花蓮縣" || cityName === "宜蘭縣" ? 22 : 24;
-        const temp = Math.round(baseTemp + Math.sin(((h - 6) / 24) * Math.PI * 2) * 3.5);
-        const pop = 5;
-        const pm25 = 12;
-        const visibility = 12000;
-        const rawCode = h >= 10 && h <= 15 ? 0 : 1;
+        const dt = new Date(now.getTime() + i * 3600000);
+        const hr = dt.getHours();
+        const wave = Math.sin(((hr - 6) / 24) * Math.PI * 2);
+        const temp = Math.round(21 + wave * 4);
         hourly.push({
-          time: d,
+          time: dt,
           temp,
-          pop,
-          pm25,
-          visibility,
-          ...normalizeWeather(rawCode, pop, visibility, pm25)
+          apparent: temp,
+          pop: 5,
+          code: 0,
+          visibility: 10000,
+          pm25: 12
         });
       }
       const daily = [];
-      for (let dIdx = 0; dIdx < 7; dIdx++) {
-        const d = new Date(now.getTime() + dIdx * 86400000);
+      for (let d = 0; d < 7; d++) {
+        const dt = new Date(now.getTime() + d * 86400000);
         daily.push({
-          date: d,
-          min: 18 + (dIdx % 3),
-          max: 26 + (dIdx % 2),
-          type: dIdx % 3 === 1 ? "cloudy" : "sunny"
+          date: dt,
+          minTemp: 17 + (d % 3),
+          maxTemp: 24 + (d % 3),
+          pop: 5,
+          code: 0
         });
       }
       return { hourly, daily };
     }
 
-    async function fetchWeatherForCity(cityName) {
-      const city = CITIES.find(c => c.name === cityName) || CITIES[4];
-      const fallback = buildFallbackData(city.name);
+    /**
+     * 串接 Open-Meteo 即時氣象與空氣品質 API
+     */
+    async function fetchWeatherForCity(cityKey) {
+      const city = CITIES[cityKey];
+      if (!city) return;
       try {
-        const wUrl = `https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lon}&hourly=temperature_2m,precipitation_probability,weather_code,visibility&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=Asia%2FTaipei&forecast_days=7`;
-        const aUrl = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${city.lat}&longitude=${city.lon}&hourly=pm2_5&timezone=Asia%2FTaipei&forecast_days=3`;
+        const wUrl = `https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lon}&hourly=temperature_2m,apparent_temperature,precipitation_probability,weather_code,visibility&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTaipei&forecast_days=7`;
+        const aUrl = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${city.lat}&longitude=${city.lon}&hourly=pm2_5&timezone=Asia%2FTaipei&forecast_days=4`;
         const [wRes, aRes] = await Promise.all([fetch(wUrl), fetch(aUrl)]);
-        if (!wRes.ok) throw new Error("weather api error");
+        if (!wRes.ok) throw new Error('weather fetch failed');
         const wData = await wRes.json();
         const aData = aRes.ok ? await aRes.json() : null;
 
         const now = new Date();
-        const startIdx = Math.max(0, wData.hourly.time.findIndex(t => new Date(t) >= new Date(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours())));
+        const nowHourMs = new Date(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours()).getTime();
+        const times = wData.hourly.time || [];
+        let startIdx = times.findIndex(t => new Date(t).getTime() >= nowHourMs);
+        if (startIdx < 0) startIdx = 0;
+
         const hourly = [];
-        for (let i = startIdx; i < Math.min(wData.hourly.time.length, startIdx + 72); i++) {
-          const dt = new Date(wData.hourly.time[i]);
-          const temp = Math.round(wData.hourly.temperature_2m[i]);
-          const pop = wData.hourly.precipitation_probability[i] ?? 5;
-          const visibility = wData.hourly.visibility[i] ?? 10000;
-          const rawCode = wData.hourly.weather_code[i] ?? 0;
-          const pm25 = Math.round(aData?.hourly?.pm2_5?.[i] ?? 12);
+        for (let i = startIdx; i < Math.min(startIdx + 72, times.length); i++) {
+          const pmRaw = aData?.hourly?.pm2_5?.[i];
           hourly.push({
-            time: dt,
-            temp,
-            pop,
-            pm25,
-            visibility,
-            ...normalizeWeather(rawCode, pop, visibility, pm25)
+            time: new Date(times[i]),
+            temp: Math.round(wData.hourly.temperature_2m[i] ?? 22),
+            apparent: Math.round(wData.hourly.apparent_temperature[i] ?? wData.hourly.temperature_2m[i] ?? 22),
+            pop: Math.round(wData.hourly.precipitation_probability[i] ?? 0),
+            code: Number(wData.hourly.weather_code[i] ?? 0),
+            visibility: Number(wData.hourly.visibility[i] ?? 10000),
+            pm25: Math.round(pmRaw ?? 12)
           });
         }
 
-        const daily = wData.daily.time.map((t, idx) => ({
-          date: new Date(t + "T00:00:00"),
-          min: Math.round(wData.daily.temperature_2m_min[idx]),
-          max: Math.round(wData.daily.temperature_2m_max[idx]),
-          type: normalizeWeather(wData.daily.weather_code[idx], 10, 10000, 12).type
+        const daily = (wData.daily.time || []).slice(0, 7).map((t, i) => ({
+          date: new Date(t + 'T00:00:00'),
+          minTemp: Math.round(wData.daily.temperature_2m_min[i] ?? 18),
+          maxTemp: Math.round(wData.daily.temperature_2m_max[i] ?? 25),
+          pop: Math.round(wData.daily.precipitation_probability_max[i] ?? 0),
+          code: Number(wData.daily.weather_code[i] ?? 0)
         }));
 
-        state.hourly = hourly.length ? hourly : fallback.hourly;
-        state.daily = daily.length ? daily : fallback.daily;
-      } catch (_) {
-        state.hourly = fallback.hourly;
-        state.daily = fallback.daily;
+        if (hourly.length > 0 && daily.length > 0) {
+          state.hourly = hourly;
+          state.daily = daily;
+          state.selectedHourIdx = 0;
+          state.isOfflineFallback = false;
+          renderAll();
+        }
+      } catch (e) {
+        state.isOfflineFallback = true;
+        renderHeroAndAdvice();
       }
-      state.selectedHourIndex = 0;
-      renderAll();
     }
 
-    function evaluateGuidance(item) {
-      const feels = state.mode === "bike" ? item.temp - 2 : item.temp;
-      let autoOutfit = "短袖＋短褲";
-      if (feels < 15) autoOutfit = "非常厚大衣＋毛帽＋圍巾";
-      else if (feels < 20) autoOutfit = "厚外套＋長褲";
-      else if (feels < 26) autoOutfit = "薄外套＋長褲";
+    /**
+     * 更新主視覺舞台、左上資訊卡、對話泡泡與小黑熊叮嚀
+     */
+    function renderHeroAndAdvice() {
+      const h = state.hourly[state.selectedHourIdx] || state.hourly[0];
+      if (!h) return;
+      const g = evaluateGuidance(h);
 
-      const useCustom = state.vipPreview && state.outfit !== "auto";
-      const outfitMap = {
-        sport: "運動休閒風（棒球帽＋T恤＋球鞋）",
-        office: "上班族正式風（襯衫西裝外套＋公事包）",
-        student: "青春學生風（學院制服＋書包）",
-        beach: "夏日海灘風（草帽＋花襯衫＋夾腳拖）",
-        autumn: "秋日微涼風（卡其薄風衣＋馬靴）",
-        winter: "冬日雪地風（毛帽＋圍巾＋雪靴）"
-      };
-      const outfitLabel = useCustom ? outfitMap[state.outfit] : autoOutfit;
+      const yyyy = h.time.getFullYear();
+      const mm = String(h.time.getMonth() + 1).padStart(2, '0');
+      const dd = String(h.time.getDate()).padStart(2, '0');
+      const weekStr = WEEK_DAYS[h.time.getDay()];
+      const hourStr = `${String(h.time.getHours()).padStart(2, '0')}:00`;
 
-      let rainNote = "";
-      if (item.isRain) {
-        rainNote = state.mode === "bike" ? "騎車請穿黃色兩件式雨衣！" : "出門別忘了撐傘喔！";
-      }
-      const airNote = item.isBadAir ? "PM2.5 偏高，記得戴上口罩。" : "";
-      const fogNote = item.isFog && (state.mode === "bike" || state.mode === "car")
-        ? "起霧能見度低，請開啟大燈與霧燈！" : "";
+      document.getElementById('heroTemp').textContent = `${h.temp}°`;
+      document.getElementById('heroCondition').textContent = g.wInfo.label;
+      document.getElementById('heroWeatherIcon').innerHTML = getCuteWeatherSVG(g.isFoggy ? 'foggy' : (g.isRaining ? 'rainy' : g.wInfo.type), 40);
+      document.getElementById('heroTimePill').textContent = `${yyyy}/${mm}/${dd} ${weekStr} ${hourStr}`;
+      document.getElementById('heroPop').textContent = `${h.pop}%`;
+      document.getElementById('heroPm25').textContent = `${h.pm25} µg/m³`;
 
-      let eventBadge = "";
-      if (state.mode === "event") {
-        if (item.pop >= 60) eventBadge = "🔴 建議改期";
-        else if (item.pop >= 40) eventBadge = "🟡 啟動雨備";
-        else eventBadge = "🟢 照常舉辦";
-      }
-
-      const advice = [
-        `${item.desc}，建議穿${outfitLabel}。`,
-        rainNote, airNote, fogNote
-      ].filter(Boolean).join(" ");
-
-      const bubble = state.wish.trim()
-        ? state.wish.trim()
-        : item.isRain
-          ? (state.mode === "bike" ? "雨衣穿好再出發喔！" : "記得帶傘別淋濕啦～")
-          : item.isFog
-            ? "霧茫茫的，開燈慢行最安全！"
-            : item.isBadAir
-              ? "今天空氣不太好，口罩戴緊緊！"
-              : "天氣不錯，記得帶水壺出門喔！";
-
-      return { outfitLabel, advice, bubble, eventBadge, feels };
-    }
-
-    function drawSceneAndBear(svg, item, guide, isCard = false) {
-      const signText = (state.signs[state.scene] || "").trim();
-      const sceneColors = {
-        home: { roof: "#d47353", wall: "#fff7ea", label: signText || "小美的家" },
-        office: { roof: "#6d88a8", wall: "#eef3f8", label: signText || "元氣公司" },
-        school: { roof: "#4e8d7c", wall: "#f4f9f6", label: signText || "幸福學園" },
-        hospital: { roof: "#5fa8c9", wall: "#f2f9fc", label: signText || "安心醫院" },
-        mall: { roof: "#e59a52", wall: "#fff5e8", label: "活力市集" },
-        park: { roof: "#78b06d", wall: "#eef8ea", label: "陽光公園" }
-      };
-      const sc = sceneColors[state.scene] || sceneColors.home;
-
-      const coatColor =
-        (state.vipPreview && state.outfit === "office") ? "#4a5d73" :
-        (state.vipPreview && state.outfit === "student") ? "#3949ab" :
-        (state.vipPreview && state.outfit === "beach") ? "#ff8a65" :
-        (state.vipPreview && state.outfit === "autumn") ? "#c49a6c" :
-        (state.vipPreview && state.outfit === "winter") ? "#5c6bc0" :
-        (item.isRain && state.mode === "bike") ? "#ffd54f" :
-        guide.feels < 20 ? "#8d6e63" : "#7cb39c";
-
-      const propX = isCard ? 150 : 322;
-      let propSvg = "";
-      if (state.mode === "bike") {
-        propSvg = `<g transform="translate(${propX},138)">
-          <rect x="0" y="18" width="46" height="16" rx="8" fill="#64b5f6"/>
-          <circle cx="10" cy="36" r="8" fill="#3e2723"/><circle cx="38" cy="36" r="8" fill="#3e2723"/>
-          ${item.isFog ? `<polygon points="44,20 78,10 78,34" fill="#ffe082" opacity="0.55"/>` : ""}
-        </g>`;
-      } else if (state.mode === "car") {
-        propSvg = `<g transform="translate(${propX - 8},134)">
-          <rect x="0" y="14" width="60" height="22" rx="9" fill="#f2994a"/>
-          <rect x="12" y="4" width="34" height="14" rx="6" fill="#ffe8cc"/>
-          <circle cx="15" cy="38" r="8" fill="#3e2723"/><circle cx="46" cy="38" r="8" fill="#3e2723"/>
-          ${item.isFog ? `<polygon points="58,22 92,12 92,34" fill="#ffe082" opacity="0.55"/>` : ""}
-        </g>`;
-      } else if (state.mode === "transit") {
-        propSvg = `<g transform="translate(${propX + 10},108)">
-          <rect x="14" y="24" width="6" height="44" fill="#795548"/>
-          <rect x="0" y="0" width="34" height="26" rx="6" fill="#fffdf9" stroke="#5d4037" stroke-width="2"/>
-          <text x="17" y="17" text-anchor="middle" font-size="11" font-weight="800" fill="#4a3525">${state.busNumber || "307"}</text>
-        </g>`;
+      const eventBadge = document.getElementById('eventBadge');
+      if (g.eventStatus) {
+        eventBadge.classList.remove('hidden');
+        eventBadge.textContent = g.eventStatus.label;
+        eventBadge.style.background = g.eventStatus.bg;
+        eventBadge.style.color = g.eventStatus.color;
       } else {
-        propSvg = `<g transform="translate(${propX - 14},118)">
-          <polygon points="36,0 0,24 72,24" fill="#f48fb1"/>
-          <rect x="6" y="24" width="60" height="28" fill="#fffdf9" stroke="#e59a52" stroke-width="2"/>
-          <line x1="6" y1="0" x2="72" y2="0" stroke="#ffd54f" stroke-width="3"/>
-        </g>`;
+        eventBadge.classList.add('hidden');
       }
 
-      const bx = isCard ? 105 : 265;
-      const by = isCard ? 112 : 108;
+      const skyRect = document.getElementById('skyRect');
+      const isNight = h.time.getHours() >= 18 || h.time.getHours() < 6;
+      if (g.isRaining) skyRect.setAttribute('fill', 'url(#skyRainy)');
+      else if (isNight) skyRect.setAttribute('fill', 'url(#skyNight)');
+      else if (g.wInfo.type === 'cloudy' || g.isFoggy) skyRect.setAttribute('fill', 'url(#skyCloudy)');
+      else skyRect.setAttribute('fill', 'url(#skySunny)');
 
-      svg.innerHTML = `
-        <rect width="460" height="205" fill="#d9eff7"/>
-        <path d="M0 148 Q120 132 230 148 T460 148 L460 205 L0 205 Z" fill="#cde5a8"/>
-        <g transform="translate(${isCard ? 28 : 168}, 64)">
-          <polygon points="62,0 0,44 124,44" fill="${sc.roof}"/>
-          <rect x="12" y="44" width="100" height="66" rx="6" fill="${sc.wall}" stroke="#8d6e63" stroke-width="2"/>
-          <rect x="30" y="18" width="64" height="18" rx="4" fill="#fffdf9" stroke="#8d6e63" stroke-width="1.5"/>
-          <text x="62" y="31" text-anchor="middle" font-size="10" font-weight="800" fill="#4a3525">${sc.label}</text>
-          <rect x="50" y="70" width="24" height="40" rx="3" fill="#b67d52"/>
-        </g>
-        ${propSvg}
-        <g transform="translate(${bx},${by})">
-          <circle cx="-18" cy="4" r="11" fill="#3b2f2f"/><circle cx="18" cy="4" r="11" fill="#3b2f2f"/>
-          <ellipse cx="0" cy="56" rx="25" ry="27" fill="${coatColor}" stroke="#3b2f2f" stroke-width="2"/>
-          <circle cx="0" cy="20" r="23" fill="#3b2f2f"/>
-          <path d="M-12 31 Q0 38 12 31 L10 39 L-10 39 Z" fill="#f7d560"/>
-          <circle cx="-8" cy="18" r="2.6" fill="#fff"/><circle cx="8" cy="18" r="2.6" fill="#fff"/>
-          <circle cx="-8" cy="18" r="1.4" fill="#1b1410"/><circle cx="8" cy="18" r="1.4" fill="#1b1410"/>
-          <path d="M-4 25 Q0 29 4 25" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/>
-          ${item.isBadAir ? `<rect x="-12" y="21" width="24" height="12" rx="4" fill="#ffffff" stroke="#b0bec5" stroke-width="1.5"/>` : ""}
-          ${(state.vipPreview && (state.outfit === "winter" || state.outfit === "sport")) ? `<path d="M-21 8 Q0 -12 21 8 Z" fill="#e57373"/>` : ""}
-          ${(item.isRain && state.mode !== "bike") ? `<path d="M-34 -18 Q0 -42 34 -18 Z" fill="#ffd54f" stroke="#f57c00" stroke-width="2"/><line x1="0" y1="-34" x2="0" y2="20" stroke="#795548" stroke-width="2.5"/>` : ""}
-        </g>
+      // 對話泡泡（若有輸入自訂期許，優先顯示自訂期許）與叮嚀
+      const displayBubble = (state.studio.customWish && state.studio.customWish.trim())
+        ? state.studio.customWish.trim()
+        : g.bubble;
+      document.getElementById('bearBubble').textContent = displayBubble;
+      document.getElementById('feelsLikeTag').textContent = state.mode === 'scooter'
+        ? `騎車體感 ${g.effectiveTemp}°C (已扣2°)`
+        : `體感 ${g.effectiveTemp}°C`;
+      document.getElementById('adviceText').textContent = g.advice;
+
+      // 場景建築、道具、小黑熊、起霧、雨滴
+      document.getElementById('sceneBuildingLayer').innerHTML = renderSceneBuilding(state.studio.scene, state.studio.signs);
+      document.getElementById('scenePropLayer').innerHTML = renderSceneProp(state.mode, g.isFoggy, state.studio.busNumber);
+      document.getElementById('bearLayer').innerHTML = renderBearSVG({
+        tier: g.tier,
+        isRaining: g.isRaining,
+        isBadAir: g.isBadAir,
+        mode: state.mode,
+        outfit: state.studio.outfit
+      });
+      document.getElementById('fogOverlay').classList.toggle('hidden', !g.isFoggy);
+      updateRainLayer(g.isRaining);
+
+      // 資料來源註記
+      document.getElementById('dataSourceNote').textContent = state.isOfflineFallback
+        ? '目前顯示台灣晴朗預設預報（離線備援模式）'
+        : `資料來源：Open-Meteo 即時氣象與空氣品質（${CITIES[state.cityKey].name}）`;
+
+      // 同步更新打卡圖卡預覽
+      renderPostcardPreview(h, g, displayBubble);
+    }
+
+    /**
+     * 渲染工作室頁籤 3：正方形打卡圖卡即時預覽
+     */
+    function renderPostcardPreview(h, g, displayBubble) {
+      if (!h || !g) return;
+      const yyyy = h.time.getFullYear();
+      const mm = String(h.time.getMonth() + 1).padStart(2, '0');
+      const dd = String(h.time.getDate()).padStart(2, '0');
+      const weekStr = WEEK_DAYS[h.time.getDay()];
+      const timeStr = `${String(h.time.getHours()).padStart(2, '0')}:00`;
+
+      document.getElementById('pcCityBadge').textContent = `📍 ${CITIES[state.cityKey].name}`;
+      document.getElementById('pcDate').textContent = `${yyyy}/${mm}/${dd} ${weekStr}`;
+      document.getElementById('pcTime').textContent = timeStr;
+      document.getElementById('pcWeatherIcon').innerHTML = getCuteWeatherSVG(g.isFoggy ? 'foggy' : (g.isRaining ? 'rainy' : g.wInfo.type), 46);
+      document.getElementById('pcTemp').textContent = `${h.temp}°`;
+      document.getElementById('pcCondition').textContent = g.wInfo.label;
+      document.getElementById('pcPop').textContent = `${h.pop}%`;
+      document.getElementById('pcPm25').textContent = `${h.pm25}`;
+      document.getElementById('pcWishBubble').textContent = displayBubble;
+
+      const buildingSVG = renderSceneBuilding(state.studio.scene, state.studio.signs);
+      const propSVG = renderSceneProp(state.mode, g.isFoggy, state.studio.busNumber);
+      const bearSVG = renderBearSVG({
+        tier: g.tier,
+        isRaining: g.isRaining,
+        isBadAir: g.isBadAir,
+        mode: state.mode,
+        outfit: state.studio.outfit
+      });
+      document.getElementById('pcMiniScene').innerHTML = `
+        <svg viewBox="210 68 300 222" class="w-full h-full" preserveAspectRatio="xMidYMax slice">
+          <rect x="0" y="0" width="520" height="310" fill="${g.isRaining ? '#d8e3ea' : '#f7f1e3'}"/>
+          <path d="M0 245 Q150 225 270 242 T520 236 L520 310 L0 310 Z" fill="#cde0a3"/>
+          <path d="M210 255 Q310 238 415 246 T520 252 L520 310 L170 310 Z" fill="#f2dfc2"/>
+          ${buildingSVG}
+          ${propSVG}
+          <g transform="translate(304, 152)">${bearSVG}</g>
+        </svg>
       `;
     }
 
-    function renderAll() {
-      const item = state.hourly[state.selectedHourIndex] || {
-        time: new Date(), temp: 24, pop: 5, pm25: 12, visibility: 12000,
-        type: "sunny", desc: "大晴天", isRain: false, isFog: false, isBadAir: false
-      };
-      const guide = evaluateGuidance(item);
+    /**
+     * 渲染工作室選項卡片
+     */
+    function renderStudioUI() {
+      document.getElementById('vipToggle').checked = !!state.studio.vipEnabled;
 
-      document.getElementById("mainWeatherIcon").innerHTML = getCuteWeatherSVG(item.type, 34);
-      document.getElementById("mainTemp").textContent = `${item.temp}°`;
-      document.getElementById("mainDesc").textContent = item.desc;
-      document.getElementById("mainDateTime").textContent = formatFullDateTime(item.time);
-      document.getElementById("mainPop").textContent = `☔ ${item.pop}%`;
-      document.getElementById("mainPm25").textContent = `PM2.5 ${item.pm25}`;
-      document.getElementById("speechBubble").textContent = guide.bubble;
-      document.getElementById("adviceText").textContent = guide.advice;
+      // 穿搭選項
+      document.getElementById('outfitGrid').innerHTML = OUTFIT_OPTIONS.map(opt => {
+        const isActive = state.studio.outfit === opt.id;
+        const locked = opt.vip && !state.studio.vipEnabled;
+        return `
+          <button data-outfit-id="${opt.id}" ${locked ? 'disabled' : ''} class="w-full flex items-center justify-between gap-2 p-2.5 rounded-[16px] border-2 text-left transition ${
+            isActive ? 'bg-[#fff2d9] border-[#f4a24a] shadow-xs' : 'bg-white border-[#f0e2ce] hover:border-[#e6c59c]'
+          } ${locked ? 'opacity-55 cursor-not-allowed' : ''}">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="text-[1.35rem] leading-none">${opt.icon}</span>
+              <div class="min-w-0">
+                <div class="text-[0.84rem] font-black text-[#4a3222] flex items-center gap-1.5">
+                  <span>${opt.name}</span>
+                  ${opt.vip ? `<span class="text-[0.6rem] px-1.5 py-0.5 rounded-full bg-[#fde8c4] text-[#a3621a]">${locked ? '🔒 VIP' : 'VIP'}</span>` : ''}
+                </div>
+                <div class="text-[0.7rem] font-bold text-[#8a6d56] truncate">${opt.desc}</div>
+              </div>
+            </div>
+            <span class="text-[0.9rem] font-black ${isActive ? 'text-[#e0822b]' : 'text-transparent'}">✓</span>
+          </button>
+        `;
+      }).join('');
 
-      const badge = document.getElementById("eventBadge");
-      if (guide.eventBadge) {
-        badge.textContent = guide.eventBadge;
-        badge.style.display = "inline-block";
-      } else {
-        badge.style.display = "none";
-      }
-
-      const bgImg = document.getElementById("customBgImg");
-      const stageSvg = document.getElementById("stageSvg");
-      if (CUSTOM_IMAGES.enabled && CUSTOM_IMAGES.backgrounds[state.scene]) {
-        bgImg.src = CUSTOM_IMAGES.backgrounds[state.scene];
-        bgImg.style.display = "block";
-        stageSvg.style.opacity = "0.25";
-      } else {
-        bgImg.style.display = "none";
-        stageSvg.style.opacity = "1";
-      }
-      drawSceneAndBear(stageSvg, item, guide, false);
-
-      document.getElementById("fogOverlay").classList.toggle("active", item.isFog);
-      const rainLayer = document.getElementById("rainLayer");
-      rainLayer.classList.toggle("active", item.isRain);
-      if (item.isRain && !rainLayer.dataset.filled) {
-        rainLayer.innerHTML = Array.from({ length: 18 }, (_, i) =>
-          `<div class="drop" style="left:${(i * 5.5) % 98}%;animation-delay:${(i * 0.09).toFixed(2)}s;"></div>`
-        ).join("");
-        rainLayer.dataset.filled = "1";
-      }
-
-      // 逐時 72 小時
-      const hList = document.getElementById("hourlyList");
-      hList.innerHTML = state.hourly.map((h, idx) => `
-        <div class="hour-card ${idx === state.selectedHourIndex ? "active" : ""}" data-idx="${idx}">
-          <div class="h-date">${formatMonthDayWeek(h.time)}</div>
-          <div class="h-time">${String(h.time.getHours()).padStart(2, "0")}:00</div>
-          <div>${getCuteWeatherSVG(h.type, 26)}</div>
-          <div class="h-temp">${h.temp}°</div>
-          <div class="h-pop">☔ ${h.pop}%</div>
-        </div>
-      `).join("");
-
-      hList.querySelectorAll(".hour-card").forEach(el => {
-        el.onclick = () => {
-          state.selectedHourIndex = Number(el.dataset.idx);
-          renderAll();
-        };
+      document.querySelectorAll('#outfitGrid button[data-outfit-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.studio.outfit = btn.dataset.outfitId;
+          saveStudioPrefs();
+          renderStudioUI();
+          renderHeroAndAdvice();
+        });
       });
 
-      // 一週 7 天
-      const dList = document.getElementById("dailyList");
-      dList.innerHTML = state.daily.map(d => `
-        <div class="day-row">
-          <strong>${formatMonthDayWeek(d.date)}</strong>
-          <div>${getCuteWeatherSVG(d.type, 24)}</div>
-          <span style="color:var(--muted);">高低溫</span>
-          <strong>${d.min}° / ${d.max}°</strong>
-        </div>
-      `).join("");
+      // 場景選項
+      document.getElementById('sceneGrid').innerHTML = SCENE_OPTIONS.map(sc => {
+        const isActive = state.studio.scene === sc.id;
+        return `
+          <button data-scene-id="${sc.id}" class="flex items-center gap-2 p-2.5 rounded-[16px] border-2 text-left transition ${
+            isActive ? 'bg-[#fff2d9] border-[#f4a24a] shadow-xs' : 'bg-white border-[#f0e2ce] hover:border-[#e6c59c]'
+          }">
+            <span class="text-[1.25rem]">${sc.icon}</span>
+            <span class="text-[0.8rem] font-black text-[#4a3222]">${sc.name}</span>
+          </button>
+        `;
+      }).join('');
 
-      // 6 個生活指數
-      const indices = [
-        ["穿衣厚薄", guide.feels < 20 ? "厚外套" : guide.feels < 26 ? "薄外套" : "短袖"],
-        ["雨具攜帶", item.isRain ? "必帶雨具" : "免帶傘"],
-        ["空污過敏", item.isBadAir ? "戴口罩" : "良好"],
-        ["行車視野", item.isFog ? "開霧燈" : "清晰"],
-        ["陽台曬衣", item.isRain ? "室內晾" : "適合"],
-        ["今日飲品", guide.feels < 20 ? "熱飲" : "常溫水"]
+      document.querySelectorAll('#sceneGrid button[data-scene-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.studio.scene = btn.dataset.sceneId;
+          saveStudioPrefs();
+          renderStudioUI();
+          renderHeroAndAdvice();
+        });
+      });
+
+      // 招牌輸入框顯示邏輯
+      const currentSceneMeta = SCENE_OPTIONS.find(s => s.id === state.studio.scene) || SCENE_OPTIONS[0];
+      const signWrap = document.getElementById('sceneSignInputWrap');
+      if (currentSceneMeta.hasSign) {
+        signWrap.classList.remove('hidden');
+        document.getElementById('sceneSignLabel').textContent = currentSceneMeta.signLabel;
+        document.getElementById('sceneSignInput').value = state.studio.signs[currentSceneMeta.id] || '';
+      } else {
+        signWrap.classList.add('hidden');
+      }
+
+      document.getElementById('busNumberInput').value = state.studio.busNumber || '307';
+      document.getElementById('customWishInput').value = state.studio.customWish || '';
+    }
+
+    function formatDayPrefix(dt) {
+      const now = new Date();
+      const d0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+      const d1 = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate()).getTime();
+      const diffDays = Math.round((d1 - d0) / 86400000);
+      if (diffDays === 0) return '今天';
+      if (diffDays === 1) return '明天';
+      if (diffDays === 2) return '後天';
+      return `${dt.getMonth() + 1}/${dt.getDate()}`;
+    }
+
+    /**
+     * 渲染分頁 A：未來 3 天逐時（72 小時橫向滑動卡片）
+     */
+    function renderHourlyList() {
+      const container = document.getElementById('hourlyList');
+      container.innerHTML = state.hourly.map((h, idx) => {
+        const isActive = idx === state.selectedHourIdx;
+        const wInfo = parseWeatherCode(h.code, h.pop);
+        const iconType = h.visibility < 1000 ? 'foggy' : (h.pop >= 40 ? 'rainy' : wInfo.type);
+        const dateLabel = `${h.time.getMonth() + 1}/${h.time.getDate()} ${WEEK_DAYS[h.time.getDay()]}`;
+        const hourLabel = idx === 0 ? '現在' : `${String(h.time.getHours()).padStart(2, '0')}:00`;
+
+        return `
+          <button
+            data-hour-idx="${idx}"
+            class="shrink-0 w-[76px] rounded-[18px] px-1.5 py-2 text-center transition-all border-2 ${
+              isActive
+                ? 'bg-[#fff2d9] border-[#f4a24a] shadow-sm -translate-y-0.5'
+                : 'bg-[#fffdf9] border-[#f2e5d2] hover:border-[#e6c59c]'
+            }"
+          >
+            <div class="text-[0.62rem] font-bold leading-tight ${isActive ? 'text-[#b5661b]' : 'text-[#9a7d65]'}">${dateLabel}</div>
+            <div class="text-[0.74rem] font-black leading-tight mt-0.5 ${isActive ? 'text-[#b5661b]' : 'text-[#6e523e]'}">${hourLabel}</div>
+            <div class="flex justify-center my-1">${getCuteWeatherSVG(iconType, 34)}</div>
+            <div class="text-[0.98rem] font-black text-[#4a3222]">${h.temp}°C</div>
+            <div class="text-[0.7rem] font-bold text-[#4a85b8] mt-0.5">☂ ${h.pop}%</div>
+          </button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('button[data-hour-idx]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedHourIdx = Number(btn.dataset.hourIdx);
+          renderHeroAndAdvice();
+          renderHourlyList();
+        });
+      });
+    }
+
+    /**
+     * 渲染分頁 B：一週 7 天＋6 個日系生活指數
+     */
+    function renderWeeklyAndIndexes() {
+      document.getElementById('weeklyList').innerHTML = state.daily.map((d, i) => {
+        const wInfo = parseWeatherCode(d.code, d.pop);
+        const iconType = d.pop >= 40 ? 'rainy' : wInfo.type;
+        const weekStr = WEEK_DAYS[d.date.getDay()];
+        return `
+          <div class="flex flex-col items-center py-1 rounded-[12px] ${i === 0 ? 'bg-[#fcecd2]/60' : ''}">
+            <span class="text-[0.65rem] font-bold text-[#9a7d65] leading-tight">${d.date.getMonth() + 1}/${d.date.getDate()}</span>
+            <span class="text-[0.72rem] font-black text-[#5c402e] leading-tight">${weekStr}</span>
+            <div class="my-1">${getCuteWeatherSVG(iconType, 28)}</div>
+            <span class="text-[0.68rem] font-black text-[#4d3424]">${d.minTemp}°/${d.maxTemp}°</span>
+          </div>
+        `;
+      }).join('');
+
+      // 生活指數以目前選取的小時計算
+      const h = state.hourly[state.selectedHourIdx] || state.hourly[0];
+      if (!h) return;
+      const g = evaluateGuidance(h);
+      const indexes = [
+        { icon: '🧥', title: '穿衣厚薄', val: g.clothesShort },
+        { icon: '☂️', title: '雨具攜帶', val: g.isRaining ? '建議必帶' : '暫免攜帶' },
+        { icon: '😷', title: '空污過敏', val: g.isBadAir ? '戴口罩防護' : '空氣良好' },
+        { icon: '🚗', title: '行車視野', val: g.isFoggy ? '起霧開燈' : '視野清晰' },
+        { icon: '🧺', title: '陽台曬衣', val: g.isRaining ? '建議烘乾' : '適合曬衣' },
+        { icon: '☕', title: '今日飲品', val: h.temp >= 25 ? '冰涼茶飲' : (h.temp >= 18 ? '溫熱拿鐵' : '熱薑母茶') }
       ];
-      document.getElementById("indexGrid").innerHTML = indices.map(([k, v]) =>
-        `<div class="index-item"><span>${k}</span><strong>${v}</strong></div>`
-      ).join("");
 
-      // 同步打卡圖卡預覽
-      document.getElementById("pcDate").textContent = formatFullDateTime(item.time).split(" ").slice(0, 2).join(" ");
-      document.getElementById("pcCity").textContent = state.city;
-      document.getElementById("pcIcon").innerHTML = getCuteWeatherSVG(item.type, 28);
-      document.getElementById("pcTemp").textContent = `${item.temp}°`;
-      document.getElementById("pcDesc").textContent = item.desc;
-      document.getElementById("pcOutfitLabel").textContent = `穿搭：${guide.outfitLabel}`;
-      document.getElementById("pcBubble").textContent = guide.bubble;
-      drawSceneAndBear(document.getElementById("postcardSvg"), item, guide, true);
+      document.getElementById('lifeIndexGrid').innerHTML = indexes.map(item => `
+        <div class="flex items-center justify-between bg-white rounded-[14px] px-3 py-2 border border-[#f2e4cf]">
+          <span class="text-[0.78rem] font-bold text-[#6e523e] flex items-center gap-1.5"><span>${item.icon}</span>${item.title}</span>
+          <span class="text-[0.78rem] font-black text-[#4a3222]">${item.val}</span>
+        </div>
+      `).join('');
     }
 
-    function initControls() {
-      const citySel = document.getElementById("citySelect");
-      citySel.innerHTML = CITIES.map(c => `<option value="${c.name}">📍 ${c.name}</option>`).join("");
-      citySel.value = state.city;
-      citySel.onchange = () => {
-        state.city = citySel.value;
-        savePrefs();
-        fetchWeatherForCity(state.city);
-      };
+    function renderAll() {
+      renderHeroAndAdvice();
+      renderHourlyList();
+      renderWeeklyAndIndexes();
+    }
 
-      const modeSel = document.getElementById("modeSelect");
-      modeSel.value = state.mode;
-      modeSel.onchange = () => {
-        state.mode = modeSel.value;
-        savePrefs();
-        renderAll();
-      };
-
-      document.getElementById("refreshBtn").onclick = () => fetchWeatherForCity(state.city);
-
-      document.getElementById("tabHourlyBtn").onclick = () => {
-        document.getElementById("tabHourlyBtn").classList.add("active");
-        document.getElementById("tabDailyBtn").classList.remove("active");
-        document.getElementById("panelHourly").style.display = "block";
-        document.getElementById("panelDaily").style.display = "none";
-      };
-      document.getElementById("tabDailyBtn").onclick = () => {
-        document.getElementById("tabDailyBtn").classList.add("active");
-        document.getElementById("tabHourlyBtn").classList.remove("active");
-        document.getElementById("panelDaily").style.display = "block";
-        document.getElementById("panelHourly").style.display = "none";
-      };
-
-      const modal = document.getElementById("studioModal");
-      document.getElementById("openStudioBtn").onclick = () => modal.classList.add("open");
-      document.getElementById("closeStudioBtn").onclick = () => modal.classList.remove("open");
-
-      const vipToggle = document.getElementById("vipToggle");
-      vipToggle.checked = state.vipPreview;
-      vipToggle.onchange = () => {
-        state.vipPreview = vipToggle.checked;
-        savePrefs();
-        renderAll();
-      };
-
-      document.querySelectorAll(".m-tab").forEach(btn => {
-        btn.onclick = () => {
-          document.querySelectorAll(".m-tab").forEach(b => b.classList.remove("active"));
-          btn.classList.add("active");
-          const t = btn.dataset.mtab;
-          document.getElementById("mTabOutfit").style.display = t === "outfit" ? "block" : "none";
-          document.getElementById("mTabScene").style.display = t === "scene" ? "block" : "none";
-          document.getElementById("mTabCard").style.display = t === "card" ? "block" : "none";
-        };
+    // 綁定互動事件
+    function bindEvents() {
+      document.getElementById('citySelect').addEventListener('change', (e) => {
+        state.cityKey = e.target.value;
+        fetchWeatherForCity(state.cityKey);
       });
 
-      const oGrid = document.getElementById("outfitGrid");
-      oGrid.innerHTML = OUTFITS.map(o =>
-        `<button class="choice-btn ${o.id === state.outfit ? "active" : ""}" data-o="${o.id}">${o.label}</button>`
-      ).join("");
-      oGrid.querySelectorAll(".choice-btn").forEach(btn => {
-        btn.onclick = () => {
-          state.outfit = btn.dataset.o;
-          oGrid.querySelectorAll(".choice-btn").forEach(b => b.classList.toggle("active", b === btn));
-          savePrefs();
-          renderAll();
-        };
+      document.getElementById('modeSelect').addEventListener('change', (e) => {
+        state.mode = e.target.value;
+        renderHeroAndAdvice();
+        renderWeeklyAndIndexes();
       });
 
-      const signInput = document.getElementById("signInput");
-      const busInput = document.getElementById("busInput");
-      const wishInput = document.getElementById("wishInput");
-      busInput.value = state.busNumber;
-      wishInput.value = state.wish;
-
-      const sGrid = document.getElementById("sceneGrid");
-      function syncSceneInput() {
-        const sc = SCENES.find(s => s.id === state.scene);
-        signInput.disabled = !sc.hasSign;
-        signInput.placeholder = sc.placeholder || "此場景免打字";
-        signInput.value = sc.hasSign ? (state.signs[sc.id] || "") : "";
-      }
-      sGrid.innerHTML = SCENES.map(s =>
-        `<button class="choice-btn ${s.id === state.scene ? "active" : ""}" data-s="${s.id}">${s.label}</button>`
-      ).join("");
-      sGrid.querySelectorAll(".choice-btn").forEach(btn => {
-        btn.onclick = () => {
-          state.scene = btn.dataset.s;
-          sGrid.querySelectorAll(".choice-btn").forEach(b => b.classList.toggle("active", b === btn));
-          syncSceneInput();
-          savePrefs();
-          renderAll();
-        };
+      document.getElementById('refreshBtn').addEventListener('click', () => {
+        const icon = document.getElementById('refreshIcon');
+        icon.style.transition = 'transform 0.5s ease';
+        icon.style.transform = 'rotate(360deg)';
+        setTimeout(() => {
+          icon.style.transition = 'none';
+          icon.style.transform = 'rotate(0deg)';
+        }, 520);
+        fetchWeatherForCity(state.cityKey);
       });
-      syncSceneInput();
 
-      signInput.oninput = () => {
-        if (state.signs[state.scene] !== undefined) {
-          state.signs[state.scene] = signInput.value;
-          savePrefs();
-          renderAll();
+      // 分頁切換
+      const tabHourly = document.getElementById('tabHourly');
+      const tabWeekly = document.getElementById('tabWeekly');
+      const panelHourly = document.getElementById('panelHourly');
+      const panelWeekly = document.getElementById('panelWeekly');
+
+      tabHourly.addEventListener('click', () => {
+        tabHourly.className = 'py-2.5 px-2 rounded-[18px] text-[0.9rem] font-black flex items-center justify-center gap-1.5 transition-all bg-[#fce0b6] text-[#4c3323] shadow-sm';
+        tabWeekly.className = 'py-2.5 px-2 rounded-[18px] text-[0.9rem] font-black flex items-center justify-center gap-1.5 transition-all text-[#83664f] hover:text-[#4c3323]';
+        panelHourly.classList.remove('hidden');
+        panelWeekly.classList.add('hidden');
+      });
+
+      tabWeekly.addEventListener('click', () => {
+        tabWeekly.className = 'py-2.5 px-2 rounded-[18px] text-[0.9rem] font-black flex items-center justify-center gap-1.5 transition-all bg-[#fce0b6] text-[#4c3323] shadow-sm';
+        tabHourly.className = 'py-2.5 px-2 rounded-[18px] text-[0.9rem] font-black flex items-center justify-center gap-1.5 transition-all text-[#83664f] hover:text-[#4c3323]';
+        panelWeekly.classList.remove('hidden');
+        panelHourly.classList.add('hidden');
+      });
+
+      // 逐時左右箭頭滑動
+      const hourlyList = document.getElementById('hourlyList');
+      document.getElementById('scrollLeftBtn').addEventListener('click', () => {
+        hourlyList.scrollBy({ left: -240, behavior: 'smooth' });
+      });
+      document.getElementById('scrollRightBtn').addEventListener('click', () => {
+        hourlyList.scrollBy({ left: 240, behavior: 'smooth' });
+      });
+
+      // 工作室彈窗開關
+      const studioModal = document.getElementById('studioModal');
+      document.getElementById('openStudioBtn').addEventListener('click', () => {
+        renderStudioUI();
+        renderHeroAndAdvice();
+        studioModal.classList.remove('hidden');
+      });
+      document.getElementById('closeStudioBtn').addEventListener('click', () => {
+        studioModal.classList.add('hidden');
+      });
+      studioModal.addEventListener('click', (e) => {
+        if (e.target === studioModal) studioModal.classList.add('hidden');
+      });
+
+      // VIP 體驗切換
+      document.getElementById('vipToggle').addEventListener('change', (e) => {
+        state.studio.vipEnabled = e.target.checked;
+        if (!state.studio.vipEnabled && state.studio.outfit !== 'auto') {
+          state.studio.outfit = 'auto';
         }
-      };
-      busInput.oninput = () => {
-        state.busNumber = busInput.value;
-        savePrefs();
-        renderAll();
-      };
-      wishInput.oninput = () => {
-        state.wish = wishInput.value;
-        savePrefs();
-        renderAll();
-      };
+        saveStudioPrefs();
+        renderStudioUI();
+        renderHeroAndAdvice();
+      });
 
-      document.getElementById("downloadCardBtn").onclick = async () => {
-        const target = document.getElementById("postcardPreview");
-        const canvas = await html2canvas(target, { scale: 2, backgroundColor: null });
-        const link = document.createElement("a");
-        link.download = `小黑熊天氣日記_${state.city}.png`;
-        link.href = canvas.toDataURL("image/png");
-        link.click();
-      };
+      // 工作室 3 頁籤切換
+      document.querySelectorAll('.studio-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.studioTab;
+          document.querySelectorAll('.studio-tab-btn').forEach(b => {
+            b.className = b === btn
+              ? 'studio-tab-btn py-1.5 px-1 rounded-[14px] text-[0.78rem] font-black bg-[#fffdf9] text-[#4a3222] shadow-xs'
+              : 'studio-tab-btn py-1.5 px-1 rounded-[14px] text-[0.78rem] font-black text-[#84664e]';
+          });
+          document.getElementById('studioTabOutfit').classList.toggle('hidden', target !== 'outfit');
+          document.getElementById('studioTabScene').classList.toggle('hidden', target !== 'scene');
+          document.getElementById('studioTabPostcard').classList.toggle('hidden', target !== 'postcard');
+        });
+      });
+
+      // 即時打字更新招牌文字
+      document.getElementById('sceneSignInput').addEventListener('input', (e) => {
+        const sc = state.studio.scene;
+        state.studio.signs[sc] = e.target.value;
+        saveStudioPrefs();
+        renderHeroAndAdvice();
+      });
+
+      // 即時更新公車號碼
+      document.getElementById('busNumberInput').addEventListener('input', (e) => {
+        state.studio.busNumber = e.target.value;
+        saveStudioPrefs();
+        renderHeroAndAdvice();
+      });
+
+      // 即時更新早安期許泡泡
+      document.getElementById('customWishInput').addEventListener('input', (e) => {
+        state.studio.customWish = e.target.value;
+        saveStudioPrefs();
+        renderHeroAndAdvice();
+      });
+
+      // 下載正方形打卡圖卡
+      document.getElementById('downloadPostcardBtn').addEventListener('click', async () => {
+        const statusEl = document.getElementById('downloadStatusMsg');
+        const targetEl = document.getElementById('postcardCapture');
+        if (typeof html2canvas === 'undefined') {
+          statusEl.textContent = '圖卡轉檔元件載入中，請稍後再試。';
+          return;
+        }
+        statusEl.textContent = '正在產生高畫質打卡圖卡...';
+        try {
+          const canvas = await html2canvas(targetEl, { scale: 2, backgroundColor: '#fdf7ec', useCORS: true });
+          const link = document.createElement('a');
+          link.download = `小黑熊天氣日記_${CITIES[state.cityKey].name}.png`;
+          link.href = canvas.toDataURL('image/png');
+          link.click();
+          statusEl.textContent = '已成功下載打卡圖卡！';
+        } catch (err) {
+          statusEl.textContent = '下載失敗，請截圖保存喔！';
+        }
+      });
     }
 
-    loadPrefs();
-    initControls();
-    fetchWeatherForCity(state.city);
+    // 啟動應用：先讀取本機設定與晴朗預設畫面，再背景更新 Open-Meteo 即時氣象
+    window.addEventListener('DOMContentLoaded', () => {
+      loadStudioPrefs();
+      bindEvents();
+      const fb = buildFallbackData();
+      state.hourly = fb.hourly;
+      state.daily = fb.daily;
+      state.isOfflineFallback = true;
+      renderAll();
+      fetchWeatherForCity(state.cityKey);
+    });
   </script>
 </body>
 </html>
