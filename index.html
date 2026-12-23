@@ -133,141 +133,6 @@
 
     /* 對話泡泡小尾巴 */
     .bubble-tail::after {
-<!DOCTYPE html>
-<html lang="zh-Hant">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>小黑熊的天氣日記</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Zen Maru Gothic 圓體，呈現溫暖日系繪本感 -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
-
-  <style>
-    :root {
-      --bg-paper-top: #fdf6e9;
-      --bg-paper-bottom: #f6e7cf;
-      --ink-brown: #4f3829;
-      --ink-soft: #7b604d;
-      --accent-orange: #f4a24a;
-      --accent-orange-soft: #fde7c7;
-      --card-white: rgba(255, 255, 255, 0.94);
-    }
-
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    body {
-      margin: 0;
-      font-family: 'Zen Maru Gothic', 'Noto Sans TC', sans-serif;
-      color: var(--ink-brown);
-      background-color: var(--bg-paper-top);
-      background-image:
-        radial-gradient(rgba(182, 148, 112, 0.08) 1px, transparent 1px),
-        radial-gradient(rgba(255, 255, 255, 0.65) 1.2px, transparent 1.2px),
-        linear-gradient(180deg, #fdf7ec 0%, #f9eedc 52%, #f4e2c5 100%);
-      background-size: 24px 24px, 36px 36px, 100% 100%;
-      background-position: 0 0, 12px 12px, 0 0;
-      min-height: 100vh;
-      overflow-x: hidden;
-    }
-
-    /* 暖白微陰影卡片 */
-    .diary-card {
-      background: var(--card-white);
-      border-radius: 24px;
-      box-shadow: 0 8px 24px rgba(133, 98, 66, 0.1), 0 1px 0 rgba(255, 255, 255, 0.9) inset;
-      border: 1.5px solid rgba(255, 255, 255, 0.85);
-    }
-
-    /* 下拉選單美化 */
-    .pill-select-wrap {
-      position: relative;
-      background: #fffdf9;
-      border-radius: 9999px;
-      box-shadow: 0 4px 12px rgba(133, 98, 66, 0.1);
-      border: 1.5px solid #f0e1cc;
-      transition: transform 0.18s ease, box-shadow 0.18s ease;
-    }
-    .pill-select-wrap:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 6px 16px rgba(133, 98, 66, 0.14);
-    }
-    .pill-select {
-      appearance: none;
-      background: transparent;
-      border: none;
-      outline: none;
-      width: 100%;
-      padding: 8px 34px 8px 14px;
-      font-family: inherit;
-      font-weight: 700;
-      font-size: 0.92rem;
-      color: var(--ink-brown);
-      cursor: pointer;
-    }
-
-    /* 橫向滾動條隱藏與平滑滑動 */
-    .hourly-scroll {
-      scroll-behavior: smooth;
-      scrollbar-width: thin;
-      scrollbar-color: #e8cfa9 transparent;
-    }
-    .hourly-scroll::-webkit-scrollbar {
-      height: 6px;
-    }
-    .hourly-scroll::-webkit-scrollbar-thumb {
-      background: #e8cfa9;
-      border-radius: 9999px;
-    }
-    .hourly-scroll::-webkit-scrollbar-track {
-      background: transparent;
-    }
-
-    /* 雨滴動畫 */
-    @keyframes rainFall {
-      0% { transform: translateY(-18px) translateX(6px); opacity: 0; }
-      20% { opacity: 0.85; }
-      85% { opacity: 0.75; }
-      100% { transform: translateY(290px) translateX(-18px); opacity: 0; }
-    }
-    .rain-drop {
-      position: absolute;
-      top: 0;
-      width: 2.5px;
-      height: 15px;
-      border-radius: 9999px;
-      background: linear-gradient(180deg, rgba(114, 184, 240, 0.15), rgba(91, 164, 229, 0.85));
-      animation: rainFall linear infinite;
-      pointer-events: none;
-    }
-
-    /* 雲朵與霧氣漂浮動畫 */
-    @keyframes floatSlow {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-4px); }
-    }
-    .float-slow {
-      animation: floatSlow 3.8s ease-in-out infinite;
-    }
-
-    /* 三角旗微微擺動 */
-    @keyframes breeze {
-      0%, 100% { transform: rotate(-1.5deg); }
-      50% { transform: rotate(1.5deg); }
-    }
-    .breeze-anim {
-      transform-origin: top center;
-      animation: breeze 3s ease-in-out infinite;
-    }
-
-    /* 對話泡泡小尾巴 */
-    .bubble-tail::after {
       content: '';
       position: absolute;
       bottom: -8px;
@@ -563,4 +428,910 @@
         <button id="tabHourly" class="py-2 px-2 rounded-[16px] text-[0.86rem] font-black flex items-center justify-center gap-1.5 transition-all bg-[#fce0b6] text-[#4c3323] shadow-sm">
           <span>⏰</span>未來3天逐時
         </button>
-        <button id="tabWeekly" class="py-2 px-2 rounded-[16px] text-[0.86rem] font-black flex items-center justify-center gap-1.5 transition
+        <button id="tabWeekly" class="py-2 px-2 rounded-[16px] text-[0.86rem] font-black flex items-center justify-center gap-1.5 transition-all text-[#83664f] hover:text-[#4c3323]">
+          <span>📅</span>一週7天＋生活指數
+        </button>
+      </div>
+
+      <!-- 分頁 A：未來 3 天逐時（每 1 小時一格，共 72 小時） -->
+      <div id="panelHourly" class="p-2.5">
+        <div class="flex items-center justify-between px-1 mb-1.5">
+          <span class="text-[0.72rem] font-bold text-[#8a6d56]">點擊任一小時，小黑熊會同步換裝提醒喔（共 72 小時）</span>
+          <div class="flex gap-1">
+            <button id="scrollLeftBtn" class="w-6 h-6 rounded-full bg-[#f6ebd9] hover:bg-[#edd9ba] text-[#6d4e37] font-black flex items-center justify-center transition">‹</button>
+            <button id="scrollRightBtn" class="w-6 h-6 rounded-full bg-[#f6ebd9] hover:bg-[#edd9ba] text-[#6d4e37] font-black flex items-center justify-center transition">›</button>
+          </div>
+        </div>
+        <div id="hourlyList" class="hourly-scroll flex gap-1.5 overflow-x-auto pb-1.5 px-0.5"></div>
+      </div>
+
+      <!-- 分頁 B：一週 7 天＋生活指數 -->
+      <div id="panelWeekly" class="hidden p-3 space-y-3">
+        <!-- 未來一週趨勢 -->
+        <div class="rounded-[18px] bg-[#fffaf2] border border-[#f2e4cf] p-3">
+          <div class="flex items-center gap-1.5 mb-2.5">
+            <span>🌡️</span>
+            <h3 class="text-[0.92rem] font-black text-[#4d3424]">未來一週天氣趨勢</h3>
+          </div>
+          <div id="weeklyList" class="grid grid-cols-7 gap-1 text-center"></div>
+        </div>
+
+        <!-- 6 個日系生活指數 -->
+        <div class="rounded-[18px] bg-[#fffaf2] border border-[#f2e4cf] p-3">
+          <div class="flex items-center gap-1.5 mb-2.5">
+            <span>❤️</span>
+            <h3 class="text-[0.92rem] font-black text-[#4d3424]">日系生活指數</h3>
+          </div>
+          <div id="lifeIndexGrid" class="grid grid-cols-2 gap-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 底部小花草叢裝飾與結語 -->
+    <footer class="relative mt-2 pt-3 pb-5 text-center overflow-hidden rounded-b-[24px]">
+      <!-- 左右小花草叢 SVG -->
+      <svg class="w-28 h-16 absolute left-0 bottom-0 pointer-events-none" viewBox="0 0 120 70">
+        <ellipse cx="26" cy="58" rx="40" ry="26" fill="#9bc269"/>
+        <ellipse cx="64" cy="64" rx="34" ry="20" fill="#b4d284"/>
+        <circle cx="22" cy="44" r="6" fill="#fffdf6"/><circle cx="22" cy="44" r="2.5" fill="#f5b841"/>
+        <circle cx="48" cy="50" r="5" fill="#fffdf6"/><circle cx="48" cy="50" r="2" fill="#f5b841"/>
+      </svg>
+      <svg class="w-28 h-16 absolute right-0 bottom-0 pointer-events-none" viewBox="0 0 120 70">
+        <ellipse cx="94" cy="58" rx="40" ry="26" fill="#9bc269"/>
+        <ellipse cx="56" cy="64" rx="34" ry="20" fill="#b4d284"/>
+        <circle cx="96" cy="44" r="6" fill="#fffdf6"/><circle cx="96" cy="44" r="2.5" fill="#f5b841"/>
+        <circle cx="70" cy="50" r="5" fill="#fffdf6"/><circle cx="70" cy="50" r="2" fill="#f5b841"/>
+      </svg>
+      <p class="relative z-10 text-[0.9rem] font-black text-[#694c36] tracking-wide">
+        和小黑熊一起，<br/>迎接更美好的每一天 ♡
+      </p>
+      <div class="relative z-10 mt-1 text-[0.68rem] font-bold text-[#9c826c]" id="dataSourceNote">
+        資料來源：Open-Meteo 即時氣象與空氣品質
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    /**
+     * 預留圖片替換接口（未來若上傳自己畫好的 PNG 檔名，改為 enabled: true 並填入路徑即可）
+     */
+    const CUSTOM_IMAGES = {
+      enabled: false,
+      backgrounds: {
+        sunny: 'bg-sunny.png',
+        cloudy: 'bg-cloudy.png',
+        rainy: 'bg-rainy.png',
+        foggy: 'bg-foggy.png'
+      }
+    };
+
+    /**
+     * 台灣各縣市經緯度座標
+     */
+    const CITIES = {
+      taipei: { name: '台北市', lat: 25.0330, lon: 121.5654 },
+      newtaipei: { name: '新北市', lat: 25.0120, lon: 121.4654 },
+      taoyuan: { name: '桃園市', lat: 24.9936, lon: 121.3010 },
+      hsinchu: { name: '新竹市', lat: 24.8138, lon: 120.9675 },
+      taichung: { name: '台中市', lat: 24.1477, lon: 120.6736 },
+      tainan: { name: '台南市', lat: 22.9999, lon: 120.2269 },
+      kaohsiung: { name: '高雄市', lat: 22.6273, lon: 120.3014 },
+      yilan: { name: '宜蘭縣', lat: 24.7570, lon: 121.7530 },
+      hualien: { name: '花蓮縣', lat: 23.9872, lon: 121.6015 }
+    };
+
+    /**
+     * 應用程式全域狀態
+     */
+    const state = {
+      cityKey: 'taichung',
+      mode: 'scooter',
+      selectedHourIdx: 0,
+      hourly: [],
+      daily: [],
+      isOfflineFallback: true,
+      lastUpdatedText: ''
+    };
+
+    const WEEK_DAYS = ['週日', '週一', '週二', '週三', '週四', '週五', '週六'];
+
+    /**
+     * 解析 Open-Meteo WMO 天氣代碼（納入降雨機率過濾，避免低降雨機率誤判下雨）
+     */
+    function parseWeatherCode(code, pop = 100) {
+      const isRainCode = (code >= 51 && code <= 67) || (code >= 80 && code <= 82) || code >= 95;
+      // 只有降雨機率 >= 40% 才判定為下雨；低於 40% 即使代碼為陣雨也轉為晴時多雲
+      if (isRainCode && pop < 40) {
+        return { type: 'sunny', label: '晴時多雲' };
+      }
+      if (code === 0) return { type: 'sunny', label: '大晴天' };
+      if (code === 1 || code === 2) return { type: 'sunny', label: '晴時多雲' };
+      if (code === 3) return { type: 'cloudy', label: '多雲時陰' };
+      if (code === 45 || code === 48) return { type: 'foggy', label: '起霧' };
+      if (code >= 51 && code <= 67) return { type: 'rainy', label: '短暫陣雨' };
+      if (code >= 80 && code <= 82) return { type: 'rainy', label: '陣雨' };
+      if (code >= 95) return { type: 'rainy', label: '雷陣雨' };
+      return { type: 'cloudy', label: '多雲' };
+    }
+
+    /**
+     * 擬人化「有可愛表情的天氣圖示」SVG
+     */
+    function getCuteWeatherSVG(type, size = 36) {
+      if (type === 'sunny') {
+        // ☀️ 晴天：太陽公公瞇眼開心微笑＋紅暈
+        return `
+          <svg width="${size}" height="${size}" viewBox="0 0 64 64" aria-label="晴天">
+            <g stroke="#f5b841" stroke-width="4" stroke-linecap="round">
+              <line x1="32" y1="6" x2="32" y2="12"/>
+              <line x1="32" y1="52" x2="32" y2="58"/>
+              <line x1="6" y1="32" x2="12" y2="32"/>
+              <line x1="52" y1="32" x2="58" y2="32"/>
+              <line x1="14" y1="14" x2="18" y2="18"/>
+              <line x1="46" y1="46" x2="50" y2="50"/>
+              <line x1="50" y1="14" x2="46" y2="18"/>
+              <line x1="18" y1="46" x2="14" y2="50"/>
+            </g>
+            <circle cx="32" cy="32" r="16" fill="#ffd25a" stroke="#e89e2c" stroke-width="2.5"/>
+            <path d="M23 30 Q26 26 29 30" fill="none" stroke="#6b442a" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M35 30 Q38 26 41 30" fill="none" stroke="#6b442a" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M27 36 Q32 41 37 36" fill="none" stroke="#6b442a" stroke-width="2.4" stroke-linecap="round"/>
+            <ellipse cx="22" cy="35" rx="3" ry="1.8" fill="#f08080" opacity="0.7"/>
+            <ellipse cx="42" cy="35" rx="3" ry="1.8" fill="#f08080" opacity="0.7"/>
+          </svg>
+        `;
+      }
+      if (type === 'rainy') {
+        // 🌧️ 下雨天：烏雲皺眉頭委屈滴眼淚
+        return `
+          <svg width="${size}" height="${size}" viewBox="0 0 64 64" aria-label="下雨">
+            <path d="M18 39 h28 c6 0 11-5 11-11 c0-6-4-10-10-11 c-2-7-9-11-16-10 c-7 1-12 6-13 12 c-5 1-9 5-9 10 c0 6 4 10 9 10 z" fill="#b4c8d9" stroke="#7d98b0" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M23 24 L29 27" stroke="#4e6173" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M41 24 L35 27" stroke="#4e6173" stroke-width="2.2" stroke-linecap="round"/>
+            <circle cx="26" cy="29" r="2" fill="#4e6173"/>
+            <circle cx="38" cy="29" r="2" fill="#4e6173"/>
+            <path d="M28 34 Q32 31 36 34" fill="none" stroke="#4e6173" stroke-width="2" stroke-linecap="round"/>
+            <path d="M22 44 q-2 4 0 6 q2-2 0-6 z" fill="#5da9e9"/>
+            <path d="M32 47 q-2 4 0 6 q2-2 0-6 z" fill="#5da9e9"/>
+            <path d="M42 44 q-2 4 0 6 q2-2 0-6 z" fill="#5da9e9"/>
+          </svg>
+        `;
+      }
+      if (type === 'foggy') {
+        // 🌫️ 起霧天：雲朵瞇眼摸索前進
+        return `
+          <svg width="${size}" height="${size}" viewBox="0 0 64 64" aria-label="起霧">
+            <path d="M16 38 h32 c6 0 10-4 10-10 c0-5-4-9-9-10 c-2-7-8-11-15-10 c-7 1-12 6-13 12 c-5 1-9 5-9 9 c0 5 4 9 4 9 z" fill="#e6ecef" stroke="#a6b6bf" stroke-width="2.2" stroke-linejoin="round"/>
+            <line x1="22" y1="27" x2="29" y2="27" stroke="#5d6e78" stroke-width="2.4" stroke-linecap="round"/>
+            <line x1="35" y1="27" x2="42" y2="27" stroke="#5d6e78" stroke-width="2.4" stroke-linecap="round"/>
+            <circle cx="32" cy="32.5" r="2.2" fill="none" stroke="#5d6e78" stroke-width="1.8"/>
+            <line x1="14" y1="45" x2="50" y2="45" stroke="#b9c7cf" stroke-width="3" stroke-linecap="round"/>
+            <line x1="20" y1="52" x2="44" y2="52" stroke="#cbd6dc" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        `;
+      }
+      // ⛅ 多雲/陰天：雲朵呆萌一字嘴不說話的表情
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 64 64" aria-label="多雲">
+          <path d="M16 42 h32 c6 0 11-5 11-11 c0-5-4-10-9-11 c-2-7-9-11-16-10 c-7 1-12 6-13 12 c-5 1-9 5-9 10 c0 6 4 10 4 10 z" fill="#e9f2f7" stroke="#9db9cc" stroke-width="2.5" stroke-linejoin="round"/>
+          <circle cx="26" cy="30" r="2.2" fill="#526a7a"/>
+          <circle cx="38" cy="30" r="2.2" fill="#526a7a"/>
+          <line x1="28" y1="35" x2="36" y2="35" stroke="#526a7a" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+      `;
+    }
+
+    /**
+     * 產生台灣晴朗離線備援資料（預設大晴天、降雨機率 5%，對齊目前台灣時間整點）
+     */
+    function buildFallbackData() {
+      const now = new Date();
+      const baseHour = new Date(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours(), 0, 0);
+      const hourly = [];
+      for (let i = 0; i < 72; i++) {
+        const dt = new Date(baseHour.getTime() + i * 3600000);
+        const h = dt.getHours();
+        const dayOffset = Math.floor(i / 24);
+        // 模擬台灣典型大晴天舒適曲線：清晨 19°C，午後 25°C
+        const tempWave = Math.round(22 + 3 * Math.sin(((h - 8) / 24) * Math.PI * 2));
+        const temp = tempWave + (dayOffset === 1 ? 1 : 0);
+        const pop = 5;
+        const code = 0; // 大晴天（晴朗無雲）
+        const pm25 = (h >= 17 && h <= 20) ? 20 : 12;
+        const visibility = 15000;
+        hourly.push({
+          time: dt,
+          temp,
+          apparent: temp,
+          pop,
+          code,
+          pm25,
+          visibility
+        });
+      }
+
+      const daily = [];
+      for (let d = 0; d < 7; d++) {
+        const dt = new Date(baseHour.getTime() + d * 86400000);
+        daily.push({
+          date: dt,
+          minTemp: 18 + (d % 2),
+          maxTemp: 25 + (d % 2),
+          code: 0,
+          pop: 5
+        });
+      }
+      return { hourly, daily };
+    }
+
+    /**
+     * 串接 Open-Meteo 天氣 (含 visibility) 與空氣品質 (pm2_5) API
+     */
+    async function fetchWeatherForCity(cityKey) {
+      const city = CITIES[cityKey];
+      const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lon}&hourly=temperature_2m,apparent_temperature,precipitation_probability,weather_code,visibility&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTaipei&forecast_days=7`;
+      const aqiUrl = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${city.lat}&longitude=${city.lon}&hourly=pm2_5&timezone=Asia%2FTaipei&forecast_days=4`;
+
+      try {
+        const [wRes, aRes] = await Promise.all([
+          fetch(weatherUrl),
+          fetch(aqiUrl)
+        ]);
+        if (!wRes.ok) throw new Error('Weather API failed');
+        const wData = await wRes.json();
+        const aData = aRes.ok ? await aRes.json() : null;
+
+        // 對齊現在台灣時間整點
+        const now = new Date();
+        const targetPrefix = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}T${String(now.getHours()).padStart(2, '0')}`;
+        let startIdx = wData.hourly.time.findIndex(t => t.startsWith(targetPrefix));
+        if (startIdx < 0) startIdx = 0;
+
+        const hourly = [];
+        for (let i = 0; i < 72; i++) {
+          const idx = startIdx + i;
+          if (idx >= wData.hourly.time.length) break;
+          const tStr = wData.hourly.time[idx];
+          const pm25Val = (aData && aData.hourly && aData.hourly.pm2_5 && aData.hourly.pm2_5[idx] != null)
+            ? Math.round(aData.hourly.pm2_5[idx])
+            : 14;
+          hourly.push({
+            time: new Date(tStr),
+            temp: Math.round(wData.hourly.temperature_2m[idx]),
+            apparent: Math.round(wData.hourly.apparent_temperature[idx]),
+            pop: Math.round(wData.hourly.precipitation_probability[idx] || 0),
+            code: wData.hourly.weather_code[idx] ?? 1,
+            pm25: pm25Val,
+            visibility: Math.round(wData.hourly.visibility[idx] ?? 10000)
+          });
+        }
+
+        const daily = wData.daily.time.slice(0, 7).map((dStr, i) => ({
+          date: new Date(dStr + 'T00:00:00'),
+          minTemp: Math.round(wData.daily.temperature_2m_min[i]),
+          maxTemp: Math.round(wData.daily.temperature_2m_max[i]),
+          code: wData.daily.weather_code[i] ?? 1,
+          pop: Math.round(wData.daily.precipitation_probability_max[i] || 0)
+        }));
+
+        state.hourly = hourly;
+        state.daily = daily;
+        state.isOfflineFallback = false;
+        const syncNow = new Date();
+        const hh = String(syncNow.getHours()).padStart(2, '0');
+        const mm = String(syncNow.getMinutes()).padStart(2, '0');
+        const shortCity = CITIES[cityKey].name.replace(/[市縣]/, '');
+        state.lastUpdatedText = `🟢 ${shortCity}即時同步 ${hh}:${mm}`;
+      } catch (err) {
+        const fb = buildFallbackData();
+        state.hourly = fb.hourly;
+        state.daily = fb.daily;
+        state.isOfflineFallback = true;
+        state.lastUpdatedText = '🟡 離線預設預報';
+      }
+
+      state.selectedHourIdx = 0;
+      renderAll();
+    }
+
+    /**
+     * 繪製台灣小黑熊 SVG（動態換裝：4階溫度、黃色雨衣/雨傘、白色口罩、毛帽圍巾）
+     */
+    function renderBearSVG({ tier, isRaining, isBadAir, mode }) {
+      const wearRaincoat = isRaining && mode === 'scooter';
+      const holdUmbrella = isRaining && (mode === 'transit' || mode === 'event');
+      const wearBeanieScarf = tier === 'freezing' && !wearRaincoat;
+
+      // 衣服配色與樣式
+      let outfitSVG = '';
+      if (wearRaincoat) {
+        // 黃色兩件式雨衣
+        outfitSVG = `
+          <rect x="26" y="72" width="56" height="44" rx="16" fill="#ffd447" stroke="#d49b1e" stroke-width="2.5"/>
+          <path d="M54 72 L54 116" stroke="#d49b1e" stroke-width="2"/>
+          <circle cx="48" cy="84" r="2" fill="#b88114"/>
+          <circle cx="48" cy="96" r="2" fill="#b88114"/>
+          <!-- 雨衣褲腳 -->
+          <rect x="33" y="109" width="16" height="17" rx="6" fill="#f7c52e" stroke="#d49b1e" stroke-width="2"/>
+          <rect x="59" y="109" width="16" height="17" rx="6" fill="#f7c52e" stroke="#d49b1e" stroke-width="2"/>
+          <!-- 雨衣帽沿 -->
+          <path d="M22 44 C22 15 86 15 86 44" fill="none" stroke="#ffd447" stroke-width="8" stroke-linecap="round"/>
+        `;
+      } else if (tier === 'hot') {
+        // 26°C 以上：短袖＋短褲
+        outfitSVG = `
+          <rect x="29" y="72" width="50" height="32" rx="12" fill="#7bc4c4" stroke="#4f8f8f" stroke-width="2.2"/>
+          <path d="M29 76 L18 86 L24 94 L32 85" fill="#7bc4c4" stroke="#4f8f8f" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M79 76 L90 86 L84 94 L76 85" fill="#7bc4c4" stroke="#4f8f8f" stroke-width="2" stroke-linejoin="round"/>
+          <!-- 短褲 -->
+          <rect x="32" y="101" width="44" height="15" rx="6" fill="#5e7894" stroke="#3f546b" stroke-width="2"/>
+          <rect x="34" y="114" width="14" height="12" rx="5" fill="#3a302b"/>
+          <rect x="60" y="114" width="14" height="12" rx="5" fill="#3a302b"/>
+        `;
+      } else if (tier === 'cool') {
+        // 20~25°C：薄外套＋長褲
+        outfitSVG = `
+          <rect x="28" y="71" width="52" height="38" rx="13" fill="#a8d1d4" stroke="#6f9ea3" stroke-width="2.2"/>
+          <rect x="44" y="71" width="20" height="38" fill="#fffdf8"/>
+          <line x1="54" y1="71" x2="54" y2="109" stroke="#e2d7c5" stroke-width="1.5"/>
+          <path d="M40 73 L45 86 L36 86 Z" fill="#89bcc0"/>
+          <path d="M68 73 L63 86 L72 86 Z" fill="#89bcc0"/>
+          <!-- 長褲 -->
+          <rect x="33" y="106" width="16" height="20" rx="6" fill="#6b5c52" stroke="#4a3f38" stroke-width="2"/>
+          <rect x="59" y="106" width="16" height="20" rx="6" fill="#6b5c52" stroke="#4a3f38" stroke-width="2"/>
+        `;
+      } else if (tier === 'cold') {
+        // 15~19°C：厚一點的外套＋長褲
+        outfitSVG = `
+          <rect x="26" y="70" width="56" height="40" rx="15" fill="#d97c60" stroke="#9e5039" stroke-width="2.4"/>
+          <line x1="28" y1="84" x2="80" y2="84" stroke="#bd644a" stroke-width="2"/>
+          <line x1="28" y1="98" x2="80" y2="98" stroke="#bd644a" stroke-width="2"/>
+          <line x1="54" y1="70" x2="54" y2="110" stroke="#9e5039" stroke-width="2"/>
+          <!-- 長褲 -->
+          <rect x="33" y="108" width="16" height="19" rx="6" fill="#4f5661" stroke="#363b42" stroke-width="2"/>
+          <rect x="59" y="108" width="16" height="19" rx="6" fill="#4f5661" stroke="#363b42" stroke-width="2"/>
+        `;
+      } else {
+        // 15°C 以下：非常厚大衣＋頭戴毛帽＋圍圍巾
+        outfitSVG = `
+          <rect x="24" y="69" width="60" height="44" rx="16" fill="#8e5245" stroke="#5e3229" stroke-width="2.6"/>
+          <circle cx="54" cy="84" r="2.2" fill="#f3d5a5"/>
+          <circle cx="54" cy="96" r="2.2" fill="#f3d5a5"/>
+          <rect x="33" y="110" width="16" height="17" rx="6" fill="#4a403a" stroke="#332b26" stroke-width="2"/>
+          <rect x="59" y="110" width="16" height="17" rx="6" fill="#4a403a" stroke="#332b26" stroke-width="2"/>
+        `;
+      }
+
+      // 白色口罩（PM2.5 > 35）
+      const maskSVG = isBadAir ? `
+        <path d="M36 53 Q54 49 72 53 L70 67 Q54 71 38 67 Z" fill="#ffffff" stroke="#d0d8de" stroke-width="1.8"/>
+        <line x1="25" y1="52" x2="37" y2="55" stroke="#d0d8de" stroke-width="1.6"/>
+        <line x1="83" y1="52" x2="71" y2="55" stroke="#d0d8de" stroke-width="1.6"/>
+      ` : '';
+
+      // 毛帽＋圍巾（15°C 以下）
+      const winterGearSVG = wearBeanieScarf ? `
+        <!-- 毛帽 -->
+        <path d="M24 34 C24 10 84 10 84 34 Z" fill="#df6b57" stroke="#a64333" stroke-width="2.2"/>
+        <rect x="21" y="29" width="66" height="11" rx="5.5" fill="#f7e2cc" stroke="#d1b294" stroke-width="1.8"/>
+        <circle cx="54" cy="11" r="7" fill="#fffdf8" stroke="#d1b294" stroke-width="1.8"/>
+        <!-- 圍巾 -->
+        <rect x="30" y="65" width="48" height="13" rx="6.5" fill="#e8a547" stroke="#b57a29" stroke-width="2"/>
+        <path d="M62 76 L72 76 L76 98 L65 98 Z" fill="#e8a547" stroke="#b57a29" stroke-width="2" stroke-linejoin="round"/>
+      ` : '';
+
+      // 雨傘（搭車走路或辦活動下雨）
+      const umbrellaSVG = holdUmbrella ? `
+        <g transform="translate(-8, -32)">
+          <line x1="26" y1="42" x2="26" y2="112" stroke="#7d583c" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M-12 46 C-12 10 64 10 64 46 Z" fill="#63a8e5" stroke="#3c79b0" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M6 46 C6 20 26 16 26 46" fill="none" stroke="#9acbf5" stroke-width="2"/>
+          <path d="M46 46 C46 20 26 16 26 46" fill="none" stroke="#9acbf5" stroke-width="2"/>
+        </g>
+      ` : '';
+
+      return `
+        <!-- 腳底陰影 -->
+        <ellipse cx="54" cy="127" rx="34" ry="8" fill="#8b6b4c" opacity="0.2"/>
+        <!-- 揮手的小黑熊左手 -->
+        <ellipse cx="20" cy="82" rx="10" ry="16" transform="rotate(-38 20 82)" fill="#3b312c"/>
+        <!-- 右手 -->
+        <ellipse cx="88" cy="88" rx="9" ry="15" transform="rotate(25 88 88)" fill="#3b312c"/>
+        <!-- 身體穿搭 -->
+        ${outfitSVG}
+        <!-- 耳朵 -->
+        <circle cx="28" cy="26" r="11" fill="#3b312c"/>
+        <circle cx="28" cy="26" r="5.5" fill="#d9a594"/>
+        <circle cx="80" cy="26" r="11" fill="#3b312c"/>
+        <circle cx="80" cy="26" r="5.5" fill="#d9a594"/>
+        <!-- 圓滾滾的頭 -->
+        <ellipse cx="54" cy="46" rx="32" ry="27" fill="#3b312c"/>
+        <!-- 口鼻奶油色區塊 -->
+        <ellipse cx="54" cy="54" rx="14" ry="10.5" fill="#f7e5cf"/>
+        <!-- 鼻子與微笑 -->
+        <ellipse cx="54" cy="49.5" rx="4.2" ry="3" fill="#2b211c"/>
+        <path d="M49 55 Q54 61 59 55" stroke="#2b211c" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        <!-- 瞇眼開心 -->
+        <path d="M36 44 Q40 40 44 44" stroke="#f7e5cf" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <path d="M64 44 Q68 40 72 44" stroke="#f7e5cf" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <!-- 腮紅 -->
+        <ellipse cx="33" cy="52" rx="4.5" ry="2.6" fill="#e87d7d" opacity="0.65"/>
+        <ellipse cx="75" cy="52" rx="4.5" ry="2.6" fill="#e87d7d" opacity="0.65"/>
+        <!-- 台灣黑熊胸前白色 V 字領（若無高領覆蓋） -->
+        ${(!wearRaincoat && !wearBeanieScarf) ? `<path d="M46 73 L54 83 L62 73" fill="none" stroke="#fffdf9" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
+        ${maskSVG}
+        ${winterGearSVG}
+        ${umbrellaSVG}
+      `;
+    }
+
+    /**
+     * 繪製動態場景道具（依目的與交通選單切換）
+     * 整體往左平移約 15~20px，避免靠太右邊被畫面邊緣裁切
+     * 低能見度 (<1000m) 且為騎車或開車時，亮起黃色大燈與霧燈光束
+     */
+    function renderSceneProp(mode, isFoggy) {
+      const beam = isFoggy ? `<polygon points="0,0 135,-36 135,38" fill="url(#headlightBeam)"/>` : '';
+      if (mode === 'scooter') {
+        return `
+          <g transform="translate(390, 196)">
+            ${isFoggy ? `<g transform="translate(18, 22) scale(-1, 1)">${beam}</g>` : ''}
+            <ellipse cx="38" cy="70" rx="34" ry="7" fill="#7d6045" opacity="0.22"/>
+            <!-- 輪胎 -->
+            <circle cx="19" cy="60" r="11" fill="#464d54" stroke="#2d3236" stroke-width="2"/>
+            <circle cx="19" cy="60" r="4.5" fill="#d3d8de"/>
+            <circle cx="62" cy="60" r="11" fill="#464d54" stroke="#2d3236" stroke-width="2"/>
+            <circle cx="62" cy="60" r="4.5" fill="#d3d8de"/>
+            <!-- 車身 -->
+            <path d="M16 56 L22 30 L32 28 L38 48 L56 48 L66 36 L74 44 L68 58 Z" fill="#82b8cc" stroke="#538294" stroke-width="2" stroke-linejoin="round"/>
+            <!-- 座墊 -->
+            <rect x="44" y="34" width="24" height="9" rx="4.5" fill="#b37c52" stroke="#7d5232" stroke-width="1.8"/>
+            <!-- 車頭燈 -->
+            <circle cx="19" cy="24" r="5.5" fill="${isFoggy ? '#fff176' : '#fef8d4'}" stroke="#538294" stroke-width="2"/>
+            <!-- 後視鏡 -->
+            <line x1="27" y1="22" x2="32" y2="12" stroke="#538294" stroke-width="2"/>
+            <circle cx="33" cy="11" r="4" fill="#d9eef9" stroke="#538294" stroke-width="1.5"/>
+          </g>
+        `;
+      }
+      if (mode === 'car') {
+        return `
+          <g transform="translate(376, 206)">
+            ${isFoggy ? `<g transform="translate(8, 36) scale(-1, 1)">${beam}</g>` : ''}
+            <ellipse cx="52" cy="60" rx="48" ry="8" fill="#7d6045" opacity="0.22"/>
+            <!-- 迷你小汽車車身 -->
+            <path d="M14 34 Q18 10 46 10 L72 10 Q90 10 96 34 L104 38 L104 54 L6 54 L6 38 Z" fill="#e8927c" stroke="#b05f4c" stroke-width="2.2" stroke-linejoin="round"/>
+            <!-- 車窗 -->
+            <path d="M24 32 Q28 16 46 16 L54 16 L54 32 Z" fill="#d8eef9" stroke="#b05f4c" stroke-width="1.8"/>
+            <path d="M60 16 L70 16 Q82 16 86 32 L60 32 Z" fill="#d8eef9" stroke="#b05f4c" stroke-width="1.8"/>
+            <!-- 大燈與霧燈 -->
+            <circle cx="9" cy="40" r="5.5" fill="${isFoggy ? '#fff176' : '#fff8d1'}" stroke="#b05f4c" stroke-width="1.8"/>
+            <circle cx="14" cy="49" r="3" fill="${isFoggy ? '#ffe066' : '#f2d9b8'}"/>
+            <!-- 輪胎 -->
+            <circle cx="28" cy="54" r="10.5" fill="#464d54" stroke="#2d3236" stroke-width="2"/>
+            <circle cx="28" cy="54" r="4" fill="#d3d8de"/>
+            <circle cx="80" cy="54" r="10.5" fill="#464d54" stroke="#2d3236" stroke-width="2"/>
+            <circle cx="80" cy="54" r="4" fill="#d3d8de"/>
+          </g>
+        `;
+      }
+      if (mode === 'transit') {
+        return `
+          <g transform="translate(412, 168)">
+            <ellipse cx="22" cy="96" rx="22" ry="6" fill="#7d6045" opacity="0.2"/>
+            <!-- 復古公車站牌桿 -->
+            <rect x="19" y="26" width="6" height="70" fill="#8b6b53"/>
+            <rect x="8" y="88" width="28" height="10" rx="4" fill="#a88b73" stroke="#6e5643" stroke-width="1.5"/>
+            <!-- 圓形站牌 -->
+            <circle cx="22" cy="22" r="20" fill="#fffdf8" stroke="#6d9c7d" stroke-width="3.5"/>
+            <rect x="11" y="13" width="22" height="14" rx="3" fill="#6d9c7d"/>
+            <circle cx="16" cy="29" r="2.2" fill="#4d3424"/>
+            <circle cx="28" cy="29" r="2.2" fill="#4d3424"/>
+            <rect x="14" y="16" width="16" height="6" rx="1.5" fill="#d8f0e2"/>
+          </g>
+        `;
+      }
+      // 辦戶外活動：條紋市集小帳篷＋彩色三角旗
+      return `
+        <g transform="translate(364, 168)">
+          <!-- 彩色三角旗 -->
+          <g class="breeze-anim">
+            <path d="M-24 14 Q28 -4 88 12" fill="none" stroke="#8b6b53" stroke-width="1.8"/>
+            <polygon points="-14,12 -2,9 -6,22" fill="#f28c7b"/>
+            <polygon points="8,7 22,5 16,18" fill="#f7c954"/>
+            <polygon points="34,4 48,4 42,17" fill="#7bc4a4"/>
+            <polygon points="60,6 74,9 66,21" fill="#79b4e3"/>
+          </g>
+          <!-- 小帳篷 -->
+          <ellipse cx="64" cy="96" rx="54" ry="8" fill="#7d6045" opacity="0.22"/>
+          <rect x="20" y="54" width="6" height="42" fill="#a67c52"/>
+          <rect x="102" y="54" width="6" height="42" fill="#a67c52"/>
+          <path d="M8 58 L64 20 L120 58 Z" fill="#fffdf6" stroke="#c99567" stroke-width="2" stroke-linejoin="round"/>
+          <!-- 條紋 -->
+          <path d="M64 20 L40 58 L64 58 Z" fill="#e87a64"/>
+          <path d="M64 20 L88 58 L108 58 Z" fill="#e87a64"/>
+          <!-- 帳篷內小木桌 -->
+          <rect x="44" y="76" width="40" height="6" rx="2" fill="#c28e64"/>
+          <rect x="49" y="82" width="4" height="14" fill="#9c6b43"/>
+          <rect x="75" y="82" width="4" height="14" fill="#9c6b43"/>
+        </g>
+      `;
+    }
+
+    /**
+     * 更新雨滴特效層
+     */
+    function updateRainLayer(isRaining) {
+      const layer = document.getElementById('rainLayer');
+      if (!isRaining) {
+        layer.classList.add('hidden');
+        layer.innerHTML = '';
+        return;
+      }
+      layer.classList.remove('hidden');
+      let drops = '';
+      for (let i = 0; i < 28; i++) {
+        const left = (Math.random() * 100).toFixed(1);
+        const dur = (0.85 + Math.random() * 0.55).toFixed(2);
+        const delay = (Math.random() * 1.2).toFixed(2);
+        drops += `<span class="rain-drop" style="left:${left}%; animation-duration:${dur}s; animation-delay:-${delay}s;"></span>`;
+      }
+      layer.innerHTML = drops;
+    }
+
+    /**
+     * 計算穿搭階層與小黑熊貼心叮嚀
+     */
+    function evaluateGuidance(hourObj) {
+      const mode = state.mode;
+      const wInfo = parseWeatherCode(hourObj.code, hourObj.pop);
+      // 嚴格遵守：只有降雨機率 >= 40% 才判定為下雨天
+      const isRaining = hourObj.pop >= 40;
+      const isBadAir = hourObj.pm25 > 35;
+      const isFoggy = hourObj.visibility < 1000 || wInfo.type === 'foggy';
+
+      // 騎車時自動以體感溫度減 2°C 計算
+      const effectiveTemp = mode === 'scooter' ? hourObj.apparent - 2 : hourObj.apparent;
+
+      let tier = 'cool';
+      let clothesText = '穿薄外套＋長褲';
+      let clothesShort = '薄外套';
+      if (effectiveTemp >= 26) {
+        tier = 'hot';
+        clothesText = '穿短袖＋短褲';
+        clothesShort = '短袖短褲';
+      } else if (effectiveTemp >= 20) {
+        tier = 'cool';
+        clothesText = '穿薄外套＋長褲';
+        clothesShort = '薄外套';
+      } else if (effectiveTemp >= 15) {
+        tier = 'cold';
+        clothesText = '穿厚一點的外套＋長褲';
+        clothesShort = '厚外套';
+      } else {
+        tier = 'freezing';
+        clothesText = '穿非常厚大衣＋頭戴毛帽＋圍圍巾';
+        clothesShort = '大衣毛帽圍巾';
+      }
+
+      // 戶外活動燈號判定
+      let eventStatus = null;
+      if (mode === 'event') {
+        if (hourObj.pop >= 70 || hourObj.code >= 95) {
+          eventStatus = { label: '🔴 建議改期', bg: '#fde2e1', color: '#b43a33', tip: '降雨或雷雨機率較高，建議先改期或移至室內。' };
+        } else if (isRaining || isFoggy) {
+          eventStatus = { label: '🟡 啟動雨備', bg: '#fff1cc', color: '#9c6c14', tip: '有陣雨或起霧可能，建議提前搭好帳篷與雨備方案。' };
+        } else {
+          eventStatus = { label: '🟢 照常舉辦', bg: '#dcf4e3', color: '#2b7a4b', tip: '天氣非常適合舉辦戶外市集與活動喔！' };
+        }
+      }
+
+      // 叮嚀文字（嚴格遵守：晴天或多雲時絕對不出現「雨衣」字眼）
+      const parts = [];
+      const modeName = mode === 'scooter' ? '騎車出門' : mode === 'car' ? '開車出門' : mode === 'transit' ? '搭車走路' : '辦戶外活動';
+      parts.push(`${wInfo.label}，${modeName}建議${clothesText}。`);
+
+      if (isRaining) {
+        if (mode === 'scooter') {
+          parts.push('降雨機率偏高，記得穿上黃色兩件式雨衣並放慢車速！');
+        } else if (mode === 'transit') {
+          parts.push('記得帶把傘出門，小心路滑喔！');
+        } else if (mode === 'car') {
+          parts.push('路面濕滑，開車記得保持安全車距。');
+        }
+      }
+
+      if (isFoggy) {
+        if (mode === 'scooter' || mode === 'car') {
+          parts.push('目前起霧能見度低，請開啟大燈與霧燈減速慢行。');
+        } else {
+          parts.push('目前起霧能見度較低，外出請多留意周邊來車。');
+        }
+      }
+
+      if (isBadAir) {
+        parts.push('PM2.5 偏高，小黑熊已幫你戴上口罩，過敏體質請做好防護！');
+      }
+
+      if (eventStatus) {
+        parts.push(eventStatus.tip);
+      }
+
+      // 右上角簡短對話泡泡
+      let bubble = '出門天氣不錯，記得帶上水壺喔！';
+      if (isFoggy && (mode === 'scooter' || mode === 'car')) {
+        bubble = '起霧了！記得開大燈和霧燈喔！';
+      } else if (isRaining && mode === 'scooter') {
+        bubble = '下雨了，穿好黃色雨衣慢點騎喔！';
+      } else if (isRaining) {
+        bubble = '外面在下雨，別忘了帶傘喔！';
+      } else if (isBadAir) {
+        bubble = '空氣不太好，記得戴上白色口罩！';
+      } else if (tier === 'freezing') {
+        bubble = '好冷喔！毛帽圍巾快戴起來！';
+      } else if (tier === 'hot') {
+        bubble = '太陽好熱情，記得多喝水防曬！';
+      }
+
+      return {
+        wInfo,
+        isRaining,
+        isBadAir,
+        isFoggy,
+        effectiveTemp,
+        tier,
+        clothesShort,
+        eventStatus,
+        advice: parts.join(''),
+        bubble
+      };
+    }
+
+    /**
+     * 更新主視覺與叮嚀區域
+     */
+    function renderHeroAndAdvice() {
+      const h = state.hourly[state.selectedHourIdx];
+      if (!h) return;
+      const g = evaluateGuidance(h);
+
+      // 天空與自訂圖片切換
+      const customImg = document.getElementById('customBgImg');
+      const sceneSvg = document.getElementById('sceneSvg');
+      if (CUSTOM_IMAGES.enabled && CUSTOM_IMAGES.backgrounds[g.wInfo.type]) {
+        customImg.src = CUSTOM_IMAGES.backgrounds[g.wInfo.type];
+        customImg.classList.remove('hidden');
+        sceneSvg.classList.add('hidden');
+      } else {
+        customImg.classList.add('hidden');
+        sceneSvg.classList.remove('hidden');
+        const skyRect = document.getElementById('skyRect');
+        const hourNum = h.time.getHours();
+        const isNight = hourNum >= 18 || hourNum < 5;
+        if (isNight) {
+          skyRect.setAttribute('fill', 'url(#skyNight)');
+        } else if (g.isRaining) {
+          skyRect.setAttribute('fill', 'url(#skyRainy)');
+        } else if (g.wInfo.type === 'cloudy' || g.isFoggy) {
+          skyRect.setAttribute('fill', 'url(#skyCloudy)');
+        } else {
+          skyRect.setAttribute('fill', 'url(#skySunny)');
+        }
+      }
+
+      // 資訊卡更新
+      document.getElementById('heroWeatherIcon').innerHTML = getCuteWeatherSVG(g.isFoggy ? 'foggy' : (g.isRaining ? 'rainy' : g.wInfo.type), 48);
+      document.getElementById('heroTemp').textContent = `${h.temp}°`;
+      document.getElementById('heroCondition').textContent = g.wInfo.label;
+
+      // 左上角完整日期：YYYY/MM/DD 週X HH:00
+      const yyyy = h.time.getFullYear();
+      const mm = String(h.time.getMonth() + 1).padStart(2, '0');
+      const dd = String(h.time.getDate()).padStart(2, '0');
+      const weekStr = WEEK_DAYS[h.time.getDay()];
+      const timeStr = `${String(h.time.getHours()).padStart(2, '0')}:00`;
+      document.getElementById('heroTimePill').textContent = `${yyyy}/${mm}/${dd} ${weekStr} ${timeStr}`;
+
+      document.getElementById('heroPop').textContent = `${h.pop}%`;
+      const pmEl = document.getElementById('heroPm25');
+      pmEl.textContent = `${h.pm25} µg/m³`;
+      pmEl.className = `font-black ${g.isBadAir ? 'text-[#c94a3a]' : 'text-[#5a7d4a]'}`;
+
+      // 戶外活動燈號
+      const eventBadge = document.getElementById('eventBadge');
+      if (g.eventStatus) {
+        eventBadge.textContent = g.eventStatus.label;
+        eventBadge.style.background = g.eventStatus.bg;
+        eventBadge.style.color = g.eventStatus.color;
+        eventBadge.classList.remove('hidden');
+      } else {
+        eventBadge.classList.add('hidden');
+      }
+
+      // 對話泡泡與叮嚀
+      document.getElementById('bearBubble').textContent = g.bubble;
+      document.getElementById('feelsLikeTag').textContent = state.mode === 'scooter'
+        ? `騎車體感 ${g.effectiveTemp}°C (已扣2°)`
+        : `體感 ${g.effectiveTemp}°C`;
+      document.getElementById('adviceText').textContent = g.advice;
+
+      // 場景道具、小黑熊、起霧、雨滴
+      document.getElementById('scenePropLayer').innerHTML = renderSceneProp(state.mode, g.isFoggy);
+      document.getElementById('bearLayer').innerHTML = renderBearSVG({
+        tier: g.tier,
+        isRaining: g.isRaining,
+        isBadAir: g.isBadAir,
+        mode: state.mode
+      });
+      document.getElementById('fogOverlay').classList.toggle('hidden', !g.isFoggy);
+      updateRainLayer(g.isRaining);
+
+      // 資料來源註記
+      document.getElementById('dataSourceNote').textContent = state.isOfflineFallback
+        ? '目前顯示台灣晴朗預設預報（離線備援模式）'
+        : `資料來源：Open-Meteo 即時氣象與空氣品質（${CITIES[state.cityKey].name}）`;
+    }
+
+    function formatDayPrefix(dt) {
+      const now = new Date();
+      const d0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+      const d1 = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate()).getTime();
+      const diffDays = Math.round((d1 - d0) / 86400000);
+      if (diffDays === 0) return '今天';
+      if (diffDays === 1) return '明天';
+      if (diffDays === 2) return '後天';
+      return `${dt.getMonth() + 1}/${dt.getDate()}`;
+    }
+
+    /**
+     * 渲染分頁 A：未來 3 天逐時（72 小時橫向滑動卡片）
+     */
+    function renderHourlyList() {
+      const container = document.getElementById('hourlyList');
+      container.innerHTML = state.hourly.map((h, idx) => {
+        const isActive = idx === state.selectedHourIdx;
+        const wInfo = parseWeatherCode(h.code, h.pop);
+        const iconType = h.visibility < 1000 ? 'foggy' : (h.pop >= 40 ? 'rainy' : wInfo.type);
+        const dateLabel = `${h.time.getMonth() + 1}/${h.time.getDate()} ${WEEK_DAYS[h.time.getDay()]}`;
+        const hourLabel = idx === 0 ? '現在' : `${String(h.time.getHours()).padStart(2, '0')}:00`;
+
+        return `
+          <button
+            data-hour-idx="${idx}"
+            class="shrink-0 w-[76px] rounded-[18px] px-1.5 py-2 text-center transition-all border-2 ${
+              isActive
+                ? 'bg-[#fff2d9] border-[#f4a24a] shadow-sm -translate-y-0.5'
+                : 'bg-[#fffdf9] border-[#f2e5d2] hover:border-[#e6c59c]'
+            }"
+          >
+            <div class="text-[0.62rem] font-bold leading-tight ${isActive ? 'text-[#b5661b]' : 'text-[#9a7d65]'}">${dateLabel}</div>
+            <div class="text-[0.74rem] font-black leading-tight mt-0.5 ${isActive ? 'text-[#b5661b]' : 'text-[#6e523e]'}">${hourLabel}</div>
+            <div class="flex justify-center my-1">${getCuteWeatherSVG(iconType, 34)}</div>
+            <div class="text-[0.98rem] font-black text-[#4a3222]">${h.temp}°C</div>
+            <div class="text-[0.7rem] font-bold text-[#4a85b8] mt-0.5">☂ ${h.pop}%</div>
+          </button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('button[data-hour-idx]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedHourIdx = Number(btn.dataset.hourIdx);
+          renderHeroAndAdvice();
+          renderHourlyList();
+        });
+      });
+    }
+
+    /**
+     * 渲染分頁 B：一週 7 天＋6 個日系生活指數
+     */
+    function renderWeeklyAndIndexes() {
+      document.getElementById('weeklyList').innerHTML = state.daily.map((d, i) => {
+        const wInfo = parseWeatherCode(d.code, d.pop);
+        const iconType = d.pop >= 40 ? 'rainy' : wInfo.type;
+        const weekStr = WEEK_DAYS[d.date.getDay()];
+        return `
+          <div class="flex flex-col items-center py-1 rounded-[12px] ${i === 0 ? 'bg-[#fcecd2]/60' : ''}">
+            <span class="text-[0.65rem] font-bold text-[#9a7d65] leading-tight">${d.date.getMonth() + 1}/${d.date.getDate()}</span>
+            <span class="text-[0.72rem] font-black text-[#5c402e] leading-tight">${weekStr}</span>
+            <div class="my-1">${getCuteWeatherSVG(iconType, 28)}</div>
+            <span class="text-[0.68rem] font-black text-[#4d3424]">${d.minTemp}°/${d.maxTemp}°</span>
+          </div>
+        `;
+      }).join('');
+
+      // 生活指數以目前選取的小時計算
+      const h = state.hourly[state.selectedHourIdx] || state.hourly[0];
+      if (!h) return;
+      const g = evaluateGuidance(h);
+      const indexes = [
+        { icon: '🧥', title: '穿衣厚薄', val: g.clothesShort },
+        { icon: '☂️', title: '雨具攜帶', val: g.isRaining ? '建議必帶' : '暫免攜帶' },
+        { icon: '😷', title: '空污過敏', val: g.isBadAir ? '戴口罩防護' : '空氣良好' },
+        { icon: '🚗', title: '行車視野', val: g.isFoggy ? '起霧開燈' : '視野清晰' },
+        { icon: '🧺', title: '陽台曬衣', val: g.isRaining ? '建議烘乾' : '適合曬衣' },
+        { icon: '☕', title: '今日飲品', val: h.temp >= 25 ? '冰涼茶飲' : (h.temp >= 18 ? '溫熱拿鐵' : '熱薑母茶') }
+      ];
+
+      document.getElementById('lifeIndexGrid').innerHTML = indexes.map(item => `
+        <div class="flex items-center justify-between bg-white rounded-[14px] px-3 py-2 border border-[#f2e4cf]">
+          <span class="text-[0.78rem] font-bold text-[#6e523e] flex items-center gap-1.5"><span>${item.icon}</span>${item.title}</span>
+          <span class="text-[0.78rem] font-black text-[#4a3222]">${item.val}</span>
+        </div>
+      `).join('');
+    }
+
+    function renderAll() {
+      renderHeroAndAdvice();
+      renderHourlyList();
+      renderWeeklyAndIndexes();
+    }
+
+    // 綁定互動事件
+    function bindEvents() {
+      document.getElementById('citySelect').addEventListener('change', (e) => {
+        state.cityKey = e.target.value;
+        fetchWeatherForCity(state.cityKey);
+      });
+
+      document.getElementById('modeSelect').addEventListener('change', (e) => {
+        state.mode = e.target.value;
+        renderHeroAndAdvice();
+        renderWeeklyAndIndexes();
+      });
+
+      document.getElementById('refreshBtn').addEventListener('click', () => {
+        const icon = document.getElementById('refreshIcon');
+        icon.style.transition = 'transform 0.5s ease';
+        icon.style.transform = 'rotate(360deg)';
+        setTimeout(() => {
+          icon.style.transition = 'none';
+          icon.style.transform = 'rotate(0deg)';
+        }, 520);
+        fetchWeatherForCity(state.cityKey);
+      });
+
+      // 分頁切換
+      const tabHourly = document.getElementById('tabHourly');
+      const tabWeekly = document.getElementById('tabWeekly');
+      const panelHourly = document.getElementById('panelHourly');
+      const panelWeekly = document.getElementById('panelWeekly');
+
+      tabHourly.addEventListener('click', () => {
+        tabHourly.className = 'py-2.5 px-2 rounded-[18px] text-[0.9rem] font-black flex items-center justify-center gap-1.5 transition-all bg-[#fce0b6] text-[#4c3323] shadow-sm';
+        tabWeekly.className = 'py-2.5 px-2 rounded-[18px] text-[0.9rem] font-black flex items-center justify-center gap-1.5 transition-all text-[#83664f] hover:text-[#4c3323]';
+        panelHourly.classList.remove('hidden');
+        panelWeekly.classList.add('hidden');
+      });
+
+      tabWeekly.addEventListener('click', () => {
+        tabWeekly.className = 'py-2.5 px-2 rounded-[18px] text-[0.9rem] font-black flex items-center justify-center gap-1.5 transition-all bg-[#fce0b6] text-[#4c3323] shadow-sm';
+        tabHourly.className = 'py-2.5 px-2 rounded-[18px] text-[0.9rem] font-black flex items-center justify-center gap-1.5 transition-all text-[#83664f] hover:text-[#4c3323]';
+        panelWeekly.classList.remove('hidden');
+        panelHourly.classList.add('hidden');
+      });
+
+      // 逐時左右箭頭滑動
+      const hourlyList = document.getElementById('hourlyList');
+      document.getElementById('scrollLeftBtn').addEventListener('click', () => {
+        hourlyList.scrollBy({ left: -240, behavior: 'smooth' });
+      });
+      document.getElementById('scrollRightBtn').addEventListener('click', () => {
+        hourlyList.scrollBy({ left: 240, behavior: 'smooth' });
+      });
+    }
+
+    // 啟動應用：先秒出台灣晴朗預設畫面，再背景更新 Open-Meteo 即時氣象
+    window.addEventListener('DOMContentLoaded', () => {
+      bindEvents();
+      const fb = buildFallbackData();
+      state.hourly = fb.hourly;
+      state.daily = fb.daily;
+      state.isOfflineFallback = true;
+      renderAll();
+      fetchWeatherForCity(state.cityKey);
+    });
+  </script>
+</body>
+</html>
